@@ -50,9 +50,21 @@
               Enabled
             </span>
           <% else %>
-            <span class="badge-modern badge-secondary" style="font-size: 1rem;">Disabled</span>
+            <span class="badge-modern badge-warning" style="font-size: 1rem;">Disabled</span>
           <% end %>
         </div>
+        <% if current_user.admin? || @user.id == current_user.id %>
+          <div class="mt-2">
+            <% if @user.otp_required_for_login? %>
+              <%= button_to 'Disable 2FA', two_factor_admin_user_path(@user), 
+                  method: :delete, 
+                  class: 'btn btn-sm btn-outline-danger',
+                  data: { turbo_confirm: 'Are you sure you want to disable two-factor authentication?' } %>
+            <% else %>
+              <%= link_to 'Enable 2FA', setup_two_factor_admin_user_path(@user), class: 'btn btn-sm btn-primary' %>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>

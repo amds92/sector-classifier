@@ -57,6 +57,10 @@ class User < ApplicationRecord
   end
 
   # Two-factor authentication
+  def otp_mandatory?
+    otp_mandatory == true
+  end
+
   def enable_two_factor!
     update!(otp_required_for_login: true)
   end

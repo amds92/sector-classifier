@@ -1,0 +1,170 @@
+<div class="fade-in">
+  <div class="page-hero mb-4">
+    <span class="badge badge-info mb-2">System Settings</span>
+    <h1 class="page-title mb-2">Security Settings</h1>
+    <p class="page-subtitle mb-0">
+      Manage two-factor authentication requirements and security policies
+    </p>
+  </div>
+
+  <!-- 2FA Enforcement -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-12">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">Two-Factor Authentication Enforcement</h5>
+        </div>
+        <div class="p-4">
+          <div class="alert alert-info mb-4">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="float: left; margin-right: 12px;">
+              <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <strong>Enforcement Policy:</strong> When 2FA is enforced, users will be required to enable 2FA on their next login. 
+            They won't be able to access the system until 2FA is configured.
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <%= button_to enforce_2fa_for_role_admin_settings_path(role: 'admin'), 
+                  method: :post,
+                  class: 'btn btn-outline-primary w-100',
+                  data: { turbo_confirm: 'Enforce 2FA for all Admins?' } do %>
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
+                  <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                Enforce for Admins
+              <% end %>
+            </div>
+
+            <div class="col-md-4">
+              <%= button_to enforce_2fa_for_role_admin_settings_path(role: 'manager'), 
+                  method: :post,
+                  class: 'btn btn-outline-primary w-100',
+                  data: { turbo_confirm: 'Enforce 2FA for all Managers?' } do %>
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
+                  <path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                Enforce for Managers
+              <% end %>
+            </div>
+
+            <div class="col-md-4">
+              <%= button_to enforce_2fa_for_role_admin_settings_path(role: 'viewer'), 
+                  method: :post,
+                  class: 'btn btn-outline-primary w-100',
+                  data: { turbo_confirm: 'Enforce 2FA for all Viewers?' } do %>
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
+                  <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                Enforce for Viewers
+              <% end %>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <%= button_to enforce_2fa_globally_admin_settings_path, 
+                method: :post,
+                class: 'btn btn-primary',
+                data: { turbo_confirm: 'Enforce 2FA for ALL users? This will require everyone without 2FA to set it up on next login.' } do %>
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
+                <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              Enforce 2FA Globally
+            <% end %>
+
+            <%= button_to remove_2fa_enforcement_admin_settings_path, 
+                method: :post,
+                class: 'btn btn-outline-secondary ms-2',
+                data: { turbo_confirm: 'Remove 2FA enforcement? Users will no longer be required to enable 2FA.' } do %>
+              Remove All Enforcement
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 4px; vertical-align: middle;">
+              <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            Users with 2FA Enabled (<%= @users_with_2fa.count %>)
+          </h5>
+        </div>
+        <div class="p-4">
+          <% if @users_with_2fa.any? %>
+            <div class="list-group list-group-flush">
+              <% @users_with_2fa.each do |user| %>
+                <div class="list-group-item border-0 px-0 py-2 d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong><%= user.name %></strong>
+                    <br>
+                    <small class="text-muted"><%= user.email %></small>
+                  </div>
+                  <span class="badge-modern badge-<%= user.role %>">
+                    <%= user.role.titleize %>
+                  </span>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No users have enabled 2FA yet.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 4px; vertical-align: middle; color: #f59e0b;">
+              <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            Users without 2FA (<%= @users_without_2fa.count %>)
+          </h5>
+        </div>
+        <div class="p-4">
+          <% if @users_without_2fa.any? %>
+            <div class="list-group list-group-flush">
+              <% @users_without_2fa.each do |user| %>
+                <div class="list-group-item border-0 px-0 py-2 d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong><%= user.name %></strong>
+                    <br>
+                    <small class="text-muted"><%= user.email %></small>
+                  </div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <span class="badge-modern badge-<%= user.role %>">
+                      <%= user.role.titleize %>
+                    </span>
+                    <%= link_to 'Enable', setup_two_factor_admin_user_path(user), class: 'btn btn-sm btn-outline-primary' %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-success mb-0">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              All active users have 2FA enabled!
+            </p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .badge-admin { background-color: #8b5cf6; color: white; }
+  .badge-manager { background-color: #f97316; color: white; }
+  .badge-viewer { background-color: #6b7280; color: white; }
+</style>

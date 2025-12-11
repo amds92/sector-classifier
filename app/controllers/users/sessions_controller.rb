@@ -57,6 +57,12 @@ class Users::SessionsController < Devise::SessionsController
   end
 
   def after_sign_in_path_for(resource)
+    # Check if 2FA is mandatory but not enabled
+    if resource.otp_mandatory? && !resource.otp_required_for_login?
+      flash[:alert] = 'Two-factor authentication is required. Please set it up now.'
+      return setup_two_factor_admin_user_path(resource)
+    end
+    
     stored_location_for(resource) || admin_dashboard_path
   end
 end

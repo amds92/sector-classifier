@@ -1,0 +1,196 @@
+<div class="fade-in">
+  <div class="page-hero mb-4">
+    <% if @user.otp_mandatory? %>
+      <span class="badge bg-danger mb-2">Required</span>
+    <% else %>
+      <span class="badge badge-info mb-2">Security</span>
+    <% end %>
+    <h1 class="page-title mb-2">Enable Two-Factor Authentication</h1>
+    <p class="page-subtitle mb-0">
+      <% if @user.otp_mandatory? %>
+        <strong>Two-factor authentication is mandatory for your account.</strong> Please complete the setup to continue using the system.
+      <% else %>
+        Secure <%= @user.id == current_user.id ? 'your' : "#{@user.name}'s" %> account with an additional layer of security
+      <% end %>
+    </p>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">Setup Instructions</h5>
+        </div>
+        <div class="p-4">
+          <!-- Step 1: Download App -->
+          <div class="setup-step mb-4">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h6 class="mb-2">Download an Authenticator App</h6>
+              <p class="text-muted mb-3">
+                Install one of these apps on your mobile device:
+              </p>
+              <div class="d-flex gap-3 flex-wrap">
+                <div class="app-badge">
+                  <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+                  </svg>
+                  <strong>Google Authenticator</strong>
+                </div>
+                <div class="app-badge">
+                  <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                  </svg>
+                  <strong>Authy</strong>
+                </div>
+                <div class="app-badge">
+                  <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                  </svg>
+                  <strong>Microsoft Authenticator</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Scan QR Code -->
+          <div class="setup-step mb-4">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h6 class="mb-2">Scan the QR Code</h6>
+              <p class="text-muted mb-3">
+                Open your authenticator app and scan this QR code:
+              </p>
+              <div class="qr-code-container">
+                <%= @qr_code.as_svg(
+                  offset: 0,
+                  color: '000',
+                  shape_rendering: 'crispEdges',
+                  module_size: 6,
+                  standalone: true
+                ).html_safe %>
+              </div>
+              <div class="mt-3 p-3" style="background: #f9fafb; border-radius: 8px;">
+                <small class="text-muted d-block mb-1" style="font-weight: 600;">Can't scan? Enter this code manually:</small>
+                <code style="font-size: 0.875rem; color: #1f2937; user-select: all;">
+                  <%= @user.otp_secret %>
+                </code>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Verify -->
+          <div class="setup-step mb-0">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h6 class="mb-2">Verify Your Setup</h6>
+              <p class="text-muted mb-3">
+                Enter the 6-digit code from your authenticator app to complete setup:
+              </p>
+              
+              <%= form_with url: enable_two_factor_admin_user_path(@user), method: :post, local: true do |f| %>
+                <div class="row align-items-end">
+                  <div class="col-md-6">
+                    <label class="form-label" style="font-weight: 600;">Verification Code</label>
+                    <%= text_field_tag :otp_attempt, nil, 
+                        class: 'form-control form-control-lg',
+                        placeholder: '000000',
+                        maxlength: 6,
+                        autofocus: true,
+                        autocomplete: 'off',
+                        style: 'text-align: center; font-size: 1.5rem; letter-spacing: 0.5em; font-weight: 600;' %>
+                  </div>
+                  <div class="col-md-6">
+                    <%= f.submit 'Enable Two-Factor Authentication', class: 'btn btn-primary w-100' %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% unless @user.otp_mandatory? %>
+        <div class="mt-3">
+          <%= link_to '← Cancel', admin_user_path(@user), class: 'btn btn-secondary' %>
+        </div>
+      <% else %>
+        <div class="mt-3">
+          <div class="alert alert-warning mb-0">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="float: left; margin-right: 12px;">
+              <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <strong>Setup Required:</strong> Two-factor authentication is mandatory for your account. 
+            You must complete this setup to access the system.
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<style>
+  .setup-step {
+    display: flex;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  
+  .step-number {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+  }
+  
+  .step-content {
+    flex: 1;
+  }
+  
+  .step-content h6 {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 1rem;
+  }
+  
+  .app-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: #374151;
+  }
+  
+  .qr-code-container {
+    display: inline-block;
+    padding: 1.5rem;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  
+  .qr-code-container svg {
+    display: block;
+  }
+</style>
+
+<script>
+  // Auto-submit when 6 digits entered
+  document.querySelector('input[name="otp_attempt"]').addEventListener('input', function(e) {
+    if (e.target.value.length === 6) {
+      e.target.form.submit();
+    }
+  });
+</script>

@@ -39,11 +39,29 @@ Rails.application.routes.draw do
     get "/", to: "dashboard#index", as: :dashboard
     post "imports/industries", to: "imports#create"
     
+    # Settings
+    resource :settings, only: [] do
+      get :security
+      post :enforce_2fa_for_role
+      post :enforce_2fa_globally
+      post :remove_2fa_enforcement
+    end
+    
     # User management
     resources :users do
       member do
         post :toggle_active
         post :regenerate_api_token
+      end
+    end
+    
+    # Two-factor authentication management (nested under users)
+    resources :users, only: [] do
+      member do
+        get 'two_factor/setup', to: 'two_factor#setup', as: :setup_two_factor
+        post 'two_factor/enable', to: 'two_factor#enable', as: :enable_two_factor
+        delete 'two_factor', to: 'two_factor#destroy', as: :two_factor
+        post 'two_factor/enforce', to: 'two_factor#enforce', as: :enforce_two_factor
       end
     end
     

@@ -20,6 +20,9 @@ fi
 echo "Generating secrets (this may take a moment)..."
 DEVISE_SECRET=$(rails runner 'puts SecureRandom.hex(64)' 2>/dev/null)
 OTP_SECRET=$(rails runner 'puts SecureRandom.hex(32)' 2>/dev/null)
+AR_PRIMARY_KEY=$(openssl rand -base64 32)
+AR_DETERMINISTIC_KEY=$(openssl rand -base64 32)
+AR_KEY_SALT=$(openssl rand -base64 32)
 
 if [ -z "$DEVISE_SECRET" ] || [ -z "$OTP_SECRET" ]; then
   echo "❌ Error: Could not generate secrets. Is Rails working?"
@@ -32,6 +35,9 @@ cp .env.example .env
 # Replace the placeholder values
 sed -i.bak "s/your_devise_secret_key_here/$DEVISE_SECRET/" .env
 sed -i.bak "s/your_otp_encryption_key_here/$OTP_SECRET/" .env
+sed -i.bak "s/your_primary_key_here/$AR_PRIMARY_KEY/" .env
+sed -i.bak "s/your_deterministic_key_here/$AR_DETERMINISTIC_KEY/" .env
+sed -i.bak "s/your_key_derivation_salt_here/$AR_KEY_SALT/" .env
 
 # Remove backup file
 rm -f .env.bak
