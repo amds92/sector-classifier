@@ -1,0 +1,108 @@
+<div class="fade-in">
+  <!-- Header -->
+  <div class="page-hero mb-4">
+    <span class="badge badge-info mb-2">User Management</span>
+    <h1 class="page-title mb-2">Users</h1>
+    <p class="page-subtitle mb-0">
+      Manage system users, roles, and permissions.
+    </p>
+  </div>
+
+  <!-- Users Table -->
+  <div class="admin-card fade-in" style="animation-delay: 0.1s">
+    <div class="admin-card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0" style="font-weight: 600">All Users</h5>
+      <% if current_user.admin? %>
+        <a href="#" class="btn btn-sm btn-primary">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          New User
+        </a>
+      <% end %>
+    </div>
+    <div class="table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>2FA</th>
+            <th>Last Sign In</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td>
+                <strong><%= user.name %></strong>
+              </td>
+              <td><%= user.email %></td>
+              <td>
+                <span class="badge-modern badge-<%= user.role %>">
+                  <%= user.role.titleize %>
+                </span>
+              </td>
+              <td>
+                <span class="badge-modern <%= user.active? ? 'badge-success' : 'badge-danger' %>">
+                  <%= user.active? ? 'Active' : 'Inactive' %>
+                </span>
+              </td>
+              <td>
+                <% if user.otp_required_for_login? %>
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="color: #10b981;">
+                    <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                <% else %>
+                  <span style="color: #9ca3af;">—</span>
+                <% end %>
+              </td>
+              <td>
+                <%= user.current_sign_in_at ? l(user.current_sign_in_at, format: :short) : '—' %>
+              </td>
+              <td><%= l(user.created_at, format: :short) %></td>
+              <td>
+                <div class="dropdown">
+                  <button class="btn btn-sm" type="button" data-bs-toggle="dropdown">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+                    </svg>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">View Details</a></li>
+                    <% if current_user.admin? && user.id != current_user.id %>
+                      <li><a class="dropdown-item" href="#">Edit</a></li>
+                      <li><hr class="dropdown-divider"></li>
+                      <li>
+                        <%= link_to(user.active? ? 'Deactivate' : 'Activate', 
+                                   toggle_active_admin_user_path(user), 
+                                   method: :post, 
+                                   class: 'dropdown-item',
+                                   data: { confirm: "Are you sure?" }) %>
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .badge-admin { background-color: #8b5cf6; color: white; }
+  .badge-manager { background-color: #f97316; color: white; }
+  .badge-viewer { background-color: #6b7280; color: white; }
+  .stat-detail {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+  }
+</style>

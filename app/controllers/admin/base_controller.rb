@@ -1,19 +1,23 @@
 # frozen_string_literal: true
 
-class Admin::BaseController < ActionController::Base
-  protect_from_forgery with: :exception
-  before_action :authenticate_admin!
-  layout "admin"
+class Admin::BaseController < ApplicationController
+  before_action :authenticate_user!
+  before_action :ensure_admin!
+  layout 'admin'
 
   private
 
-  def authenticate_admin!
-    user = ENV.fetch("ADMIN_USER", "admin")
-    password = ENV.fetch("ADMIN_PASSWORD", "admin")
-
-    authenticate_or_request_with_http_basic do |u, p|
-      ActiveSupport::SecurityUtils.secure_compare(u, user) &&
-        ActiveSupport::SecurityUtils.secure_compare(p, password)
+  def ensure_admin!
+    unless current_user&.admin?
+      respond_to do |format|
+        format.html do
+          flash[:alert] = 'Access denied. Admin privileges required.'
+          redirect_to root_path
+        end
+        format.json do
+          render json: { error: 'Access denied. Admin privileges required.' }, status: :forbidden
+        end
+      end
     end
   end
 end

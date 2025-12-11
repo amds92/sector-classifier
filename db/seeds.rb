@@ -29,4 +29,7 @@ ApiKey.find_or_create_by!(project: project) do |key|
   key.note = "Default Leadhub key"
 end
 
+puts "Seeding users..."
+load Rails.root.join('db', 'seeds', 'users.rb')
+
 puts "Seed complete."

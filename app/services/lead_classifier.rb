@@ -34,6 +34,7 @@ class LeadClassifier
       - Solartechnik (für Solarpaneele)
       - Fußbodenverlegung, Fliesenverlegung
       - Heizungswartung und -reparatur
+      - Wärmepumpen (für Wärmepumpe/Heizpumpe)
       - Elektrogerätereparaturen (für Haushaltsgeräte)
       
     Nutze auch ANDERE Branchen wie: Lackierereien, Schlossereien, Reinigungsfirmen, etc.

@@ -17,8 +17,14 @@ gem "puma", ">= 5.0"
 # Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
 # gem "kredis"
 
+# Authentication & Authorization
+gem "devise", "~> 4.9"
+gem "devise-two-factor", "~> 5.0"
+gem "rqrcode", "~> 2.0"  # QR code generation for 2FA setup
+gem "pundit", "~> 2.3"   # Authorization policies
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -37,6 +43,9 @@ group :development, :test do
 end
 
 group :development do
+  # Preview emails in browser instead of sending them
+  gem "letter_opener", "~> 1.8"
+  
   # Speed up commands on slow machines / big apps [https://github.com/rails/spring]
   # gem "spring"
 end

@@ -4,6 +4,26 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
+  
+  # Root path
+  root "home#index"
+
+  # Devise routes for user authentication (web interface)
+  devise_for :users, skip: [:registrations]
+
+  # API Authentication routes (JSON only)
+  namespace :auth, defaults: { format: :json } do
+    # Sessions (login/logout)
+    post 'login', to: 'sessions#create'
+    delete 'logout', to: 'sessions#destroy'
+    post 'verify_otp', to: 'sessions#verify_otp'
+    
+    # Two-factor authentication
+    get 'two_factor/setup', to: 'two_factor#show'
+    post 'two_factor/enable', to: 'two_factor#enable'
+    post 'two_factor/disable', to: 'two_factor#disable'
+    post 'two_factor/regenerate_backup_codes', to: 'two_factor#regenerate_backup_codes'
+  end
 
   namespace :api do
     namespace :v1 do
@@ -16,6 +36,15 @@ Rails.application.routes.draw do
   namespace :admin do
     get "/", to: "dashboard#index", as: :dashboard
     post "imports/industries", to: "imports#create"
+    
+    # User management
+    resources :users do
+      member do
+        post :toggle_active
+        post :regenerate_api_token
+      end
+    end
+    
     resources :projects do
       resources :api_keys, only: %i[index create update destroy]
       resources :industries, controller: "project_industries", only: %i[index create destroy]
