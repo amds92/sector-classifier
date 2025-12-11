@@ -2,7 +2,7 @@
 
 module Admin
   class UsersController < Admin::BaseController
-    before_action :set_user, only: [:show, :update, :destroy, :toggle_active, :regenerate_api_token]
+    before_action :set_user, only: [:show, :edit, :update, :destroy, :toggle_active, :regenerate_api_token]
     after_action :verify_authorized
     
     skip_before_action :ensure_admin! # Pundit policies will handle authorization
@@ -28,23 +28,39 @@ module Admin
       end
     end
 
+    # GET /admin/users/new
+    def new
+      @user = User.new
+      authorize @user
+    end
+
     # GET /admin/users/:id
     def show
       authorize @user
       
-      render json: {
-        user: @user.as_json(
-          only: [:id, :email, :name, :role, :active, :otp_required_for_login, 
-                 :sign_in_count, :current_sign_in_at, :last_sign_in_at,
-                 :api_token_created_at, :created_at, :updated_at],
-          methods: [:two_factor_enabled?, :api_token_valid?],
-          include: {
-            created_by: { only: [:id, :name, :email] },
-            updated_by: { only: [:id, :name, :email] }
+      respond_to do |format|
+        format.html
+        format.json do
+          render json: {
+            user: @user.as_json(
+              only: [:id, :email, :name, :role, :active, :otp_required_for_login, 
+                     :sign_in_count, :current_sign_in_at, :last_sign_in_at,
+                     :api_token_created_at, :created_at, :updated_at],
+              methods: [:two_factor_enabled?, :api_token_valid?],
+              include: {
+                created_by: { only: [:id, :name, :email] },
+                updated_by: { only: [:id, :name, :email] }
+              }
+            ),
+            api_token: current_user.admin? || @user.id == current_user.id ? @user.api_token : nil
           }
-        ),
-        api_token: current_user.admin? || @user.id == current_user.id ? @user.api_token : nil
-      }
+        end
+      end
+    end
+
+    # GET /admin/users/:id/edit
+    def edit
+      authorize @user
     end
 
     # POST /admin/users
@@ -54,17 +70,29 @@ module Admin
       
       @user.created_by = current_user
       @user.updated_by = current_user
+      @user.skip_confirmation! if params[:user][:skip_confirmation] == '1'
 
       if @user.save
-        render json: {
-          message: 'User created successfully',
-          user: @user.as_json(only: [:id, :email, :name, :role, :active]),
-          api_token: @user.api_token
-        }, status: :created
+        respond_to do |format|
+          format.html do
+            flash[:notice] = 'User created successfully'
+            redirect_to admin_user_path(@user)
+          end
+          format.json do
+            render json: {
+              message: 'User created successfully',
+              user: @user.as_json(only: [:id, :email, :name, :role, :active]),
+              api_token: @user.api_token
+            }, status: :created
+          end
+        end
       else
-        render json: {
-          errors: @user.errors.full_messages
-        }, status: :unprocessable_entity
+        respond_to do |format|
+          format.html { render :new, status: :unprocessable_entity }
+          format.json do
+            render json: { errors: @user.errors.full_messages }, status: :unprocessable_entity
+          end
+        end
       end
     end
 
@@ -75,14 +103,25 @@ module Admin
       @user.updated_by = current_user
       
       if @user.update(user_params)
-        render json: {
-          message: 'User updated successfully',
-          user: @user.as_json(only: [:id, :email, :name, :role, :active])
-        }
+        respond_to do |format|
+          format.html do
+            flash[:notice] = 'User updated successfully'
+            redirect_to admin_user_path(@user)
+          end
+          format.json do
+            render json: {
+              message: 'User updated successfully',
+              user: @user.as_json(only: [:id, :email, :name, :role, :active])
+            }
+          end
+        end
       else
-        render json: {
-          errors: @user.errors.full_messages
-        }, status: :unprocessable_entity
+        respond_to do |format|
+          format.html { render :edit, status: :unprocessable_entity }
+          format.json do
+            render json: { errors: @user.errors.full_messages }, status: :unprocessable_entity
+          end
+        end
       end
     end
 
@@ -139,7 +178,13 @@ module Admin
     end
 
     def user_params
-      policy(@user || User).permitted_attributes_for_create
+      if @user&.persisted?
+        # Update existing user
+        params.require(:user).permit(policy(@user).permitted_attributes_for_update)
+      else
+        # Create new user
+        params.require(:user).permit(policy(User).permitted_attributes_for_create)
+      end
     end
   end
 end

@@ -13,12 +13,12 @@
     <div class="admin-card-header d-flex justify-content-between align-items-center">
       <h5 class="mb-0" style="font-weight: 600">All Users</h5>
       <% if current_user.admin? %>
-        <a href="#" class="btn btn-sm btn-primary">
+        <%= link_to new_admin_user_path, class: 'btn btn-sm btn-primary' do %>
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
           </svg>
           New User
-        </a>
+        <% end %>
       <% end %>
     </div>
     <div class="table-responsive">
@@ -73,16 +73,16 @@
                     </svg>
                   </button>
                   <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#">View Details</a></li>
+                    <li><%= link_to 'View Details', admin_user_path(user), class: 'dropdown-item' %></li>
                     <% if current_user.admin? && user.id != current_user.id %>
-                      <li><a class="dropdown-item" href="#">Edit</a></li>
+                      <li><%= link_to 'Edit', edit_admin_user_path(user), class: 'dropdown-item' %></li>
                       <li><hr class="dropdown-divider"></li>
                       <li>
-                        <%= link_to(user.active? ? 'Deactivate' : 'Activate', 
-                                   toggle_active_admin_user_path(user), 
-                                   method: :post, 
-                                   class: 'dropdown-item',
-                                   data: { confirm: "Are you sure?" }) %>
+                        <%= button_to(user.active? ? 'Deactivate' : 'Activate', 
+                                     toggle_active_admin_user_path(user), 
+                                     method: :post, 
+                                     class: 'dropdown-item',
+                                     form: { style: 'display:inline', data: { turbo_confirm: "Are you sure?" } }) %>
                       </li>
                     <% end %>
                   </ul>

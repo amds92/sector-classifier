@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Two-Factor Authentication - Sector Intelligence Platform</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .login-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 3rem;
+      max-width: 420px;
+      width: 100%;
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .login-logo-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .login-logo-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 0.5rem;
+    }
+    .login-logo-subtitle {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+    .form-control {
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 1.25rem;
+      text-align: center;
+      letter-spacing: 0.5em;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .btn-login {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.875rem;
+      font-weight: 600;
+      font-size: 0.938rem;
+      color: white;
+      width: 100%;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    .alert {
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+    .helper-text {
+      text-align: center;
+      color: #6b7280;
+      font-size: 0.875rem;
+      margin-top: 1rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg width="32" height="32" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+        </svg>
+      </div>
+      <div class="login-logo-title">Two-Factor Authentication</div>
+      <div class="login-logo-subtitle">Enter your 6-digit code</div>
+    </div>
+
+    <% if alert %>
+      <div class="alert alert-danger mb-4" role="alert">
+        <%= alert %>
+      </div>
+    <% end %>
+
+    <%= form_for(@user, as: :user, url: session_path(:user)) do |f| %>
+      <%= f.hidden_field :email, value: @user.email %>
+      <%= f.hidden_field :password, value: params.dig(:user, :password) %>
+      
+      <div class="mb-4">
+        <%= f.label :otp_attempt, 'Verification Code', class: 'form-label' %>
+        <%= f.text_field :otp_attempt, 
+                         autofocus: true, 
+                         autocomplete: 'off',
+                         maxlength: 6,
+                         placeholder: '000000',
+                         class: 'form-control' %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.submit "Verify", class: 'btn btn-login' %>
+      </div>
+    <% end %>
+
+    <div class="helper-text">
+      Open your authenticator app and enter the 6-digit code to complete sign in.
+    </div>
+
+    <div class="text-center mt-3">
+      <%= link_to "← Back to Login", new_user_session_path, style: 'color: #667eea; text-decoration: none; font-weight: 500; font-size: 0.875rem;' %>
+    </div>
+  </div>
+
+  <script>
+    // Auto-submit when 6 digits entered
+    document.querySelector('input[name="user[otp_attempt]"]').addEventListener('input', function(e) {
+      if (e.target.value.length === 6) {
+        e.target.form.submit();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<div class="fade-in">
+  <div class="page-hero mb-4">
+    <span class="badge badge-info mb-2">User Management</span>
+    <h1 class="page-title mb-2">Create New User</h1>
+    <p class="page-subtitle mb-0">
+      Add a new user to the system with appropriate role and permissions.
+    </p>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h5 class="mb-0" style="font-weight: 600">User Details</h5>
+    </div>
+    <div class="p-4">
+      <%= render 'form', user: @user %>
+    </div>
+  </div>
+</div>

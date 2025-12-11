@@ -1,0 +1,221 @@
+<div class="fade-in">
+  <div class="page-hero mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <span class="badge badge-info mb-2">User Details</span>
+        <h1 class="page-title mb-2"><%= @user.name %></h1>
+        <p class="page-subtitle mb-0">
+          <%= @user.email %>
+        </p>
+      </div>
+      <% if current_user.admin? && @user.id != current_user.id %>
+        <%= link_to 'Edit User', edit_admin_user_path(@user), class: 'btn btn-primary' %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <!-- Role & Status -->
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-label">Role</div>
+        <div class="stat-value" style="font-size: 1.5rem;">
+          <span class="badge-modern badge-<%= @user.role %>" style="font-size: 1rem;">
+            <%= @user.role.titleize %>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-label">Status</div>
+        <div class="stat-value" style="font-size: 1.5rem;">
+          <span class="badge-modern <%= @user.active? ? 'badge-success' : 'badge-danger' %>" style="font-size: 1rem;">
+            <%= @user.active? ? 'Active' : 'Inactive' %>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-label">Two-Factor Auth</div>
+        <div class="stat-value" style="font-size: 1.5rem;">
+          <% if @user.otp_required_for_login? %>
+            <span class="badge-modern badge-success" style="font-size: 1rem;">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style="vertical-align: middle; margin-right: 4px;">
+                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+              Enabled
+            </span>
+          <% else %>
+            <span class="badge-modern badge-secondary" style="font-size: 1rem;">Disabled</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Account Information -->
+    <div class="col-md-6">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">Account Information</h5>
+        </div>
+        <div class="p-4">
+          <table class="table table-borderless mb-0">
+            <tbody>
+              <tr>
+                <td style="width: 40%; color: #6b7280; font-weight: 500;">Email</td>
+                <td><strong><%= @user.email %></strong></td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Name</td>
+                <td><%= @user.name %></td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Role</td>
+                <td><span class="badge-modern badge-<%= @user.role %>"><%= @user.role.titleize %></span></td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Status</td>
+                <td>
+                  <span class="badge-modern <%= @user.active? ? 'badge-success' : 'badge-danger' %>">
+                    <%= @user.active? ? 'Active' : 'Inactive' %>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Account Created</td>
+                <td><%= l(@user.created_at, format: :long) %></td>
+              </tr>
+              <% if @user.created_by %>
+                <tr>
+                  <td style="color: #6b7280; font-weight: 500;">Created By</td>
+                  <td><%= @user.created_by.name %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity & Security -->
+    <div class="col-md-6">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">Activity & Security</h5>
+        </div>
+        <div class="p-4">
+          <table class="table table-borderless mb-0">
+            <tbody>
+              <tr>
+                <td style="width: 40%; color: #6b7280; font-weight: 500;">Sign In Count</td>
+                <td><strong><%= @user.sign_in_count || 0 %></strong></td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Current Sign In</td>
+                <td>
+                  <%= @user.current_sign_in_at ? l(@user.current_sign_in_at, format: :long) : 'Never' %>
+                </td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Last Sign In</td>
+                <td>
+                  <%= @user.last_sign_in_at ? l(@user.last_sign_in_at, format: :long) : 'Never' %>
+                </td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Two-Factor Auth</td>
+                <td>
+                  <% if @user.otp_required_for_login? %>
+                    <span class="badge-modern badge-success">Enabled</span>
+                  <% else %>
+                    <span class="badge-modern badge-secondary">Disabled</span>
+                  <% end %>
+                </td>
+              </tr>
+              <tr>
+                <td style="color: #6b7280; font-weight: 500;">Email Confirmed</td>
+                <td>
+                  <% if @user.confirmed_at %>
+                    <span class="badge-modern badge-success">
+                      <%= l(@user.confirmed_at, format: :short) %>
+                    </span>
+                  <% else %>
+                    <span class="badge-modern badge-warning">Pending</span>
+                  <% end %>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Token -->
+    <% if current_user.admin? || @user.id == current_user.id %>
+      <div class="col-12">
+        <div class="admin-card">
+          <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0" style="font-weight: 600">API Access</h5>
+            <% if current_user.admin? %>
+              <%= button_to 'Regenerate Token', regenerate_api_token_admin_user_path(@user), method: :post, class: 'btn btn-sm btn-warning', data: { turbo_confirm: 'Are you sure? This will invalidate the current token.' } %>
+            <% end %>
+          </div>
+          <div class="p-4">
+            <div class="mb-3">
+              <label class="form-label" style="font-weight: 600; color: #6b7280;">API Token</label>
+              <div class="input-group">
+                <input type="text" class="form-control font-monospace" value="<%= @user.api_token %>" readonly id="apiToken">
+                <button class="btn btn-outline-secondary" type="button" onclick="copyToken()">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                  Copy
+                </button>
+              </div>
+              <small class="text-muted">
+                Created: <%= @user.api_token_created_at ? l(@user.api_token_created_at, format: :long) : 'N/A' %>
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="mt-4">
+    <%= link_to '← Back to Users', admin_users_path, class: 'btn btn-secondary' %>
+  </div>
+</div>
+
+<script>
+function copyToken() {
+  const tokenInput = document.getElementById('apiToken');
+  tokenInput.select();
+  document.execCommand('copy');
+  
+  const btn = event.target.closest('button');
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Copied!';
+  btn.classList.remove('btn-outline-secondary');
+  btn.classList.add('btn-success');
+  
+  setTimeout(() => {
+    btn.innerHTML = originalHTML;
+    btn.classList.remove('btn-success');
+    btn.classList.add('btn-outline-secondary');
+  }, 2000);
+}
+</script>
+
+<style>
+  .badge-admin { background-color: #8b5cf6; color: white; }
+  .badge-manager { background-color: #f97316; color: white; }
+  .badge-viewer { background-color: #6b7280; color: white; }
+  .badge-secondary { background-color: #e5e7eb; color: #6b7280; }
+</style>

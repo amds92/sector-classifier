@@ -9,7 +9,9 @@ Rails.application.routes.draw do
   root "home#index"
 
   # Devise routes for user authentication (web interface)
-  devise_for :users, skip: [:registrations]
+  devise_for :users, skip: [:registrations], controllers: {
+    sessions: 'users/sessions'
+  }
 
   # API Authentication routes (JSON only)
   namespace :auth, defaults: { format: :json } do
