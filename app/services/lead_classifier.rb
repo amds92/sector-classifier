@@ -2,7 +2,7 @@
 
 class LeadClassifier
   PROMPT = <<~PROMPT
-    Aufgabe: Analysiere die folgenden Fragen/Antworten eines Leads (DE/EN/PT möglich) und erkenne bis zu 3 konkrete Branchen/Sektoren (keine vagen Oberbegriffe).
+    Aufgabe: Analysiere die folgenden Fragen/Antworten eines Leads (DE/EN/PT möglich) und erkenne alle konkreten Branchen/Sektoren (keine vagen Oberbegriffe). Trenne jeden einzelnen Service klar.
     
     WICHTIG: Dies ist ein Handwerker/Dienstleister-Katalog. Ignoriere reine Produktkäufe ohne Installationsservice.
     
@@ -17,19 +17,26 @@ class LeadClassifier
     - Jeder Eintrag: sector_name (kurz/spezifisch auf DEUTSCH), intent (kurz), confidence (0-1).
     - Keine Erklärungen oder Text außerhalb des JSON.
 
-    Beispiele guter sector_name (deutsche Fachbegriffe):
+    WICHTIG: Die Datenbank enthält 3000+ deutsche Branchen! Nutze Standard-Branchennamen.
+    
+    Beispiele (NICHT vollständig, nur zur Orientierung):
       - Autovermietung
       - Malerbetriebe (für Streicharbeiten)
-      - Fenstereinbau, Türeinbau
-      - Sanitärinstallation
-      - Elektrikerarbeiten
-      - Schreinerei
-      - Gebäudereinigung
-      - Gartenpflege
-      - KFZ-Reparatur
+      - Dachdecker, Zimmereien, Maurerbetriebe (Bauhandwerk)
+      - Fenster, Fenstereinbau
+      - Sanitärinstallationen (PLURAL! für Sanitär/Klempner)
+      - Elektroinstallationen (PLURAL! für Elektriker/Wallbox)
+      - Ladestationen für Elektrofahrzeuge (für Wallbox/E-Auto)
+      - Netzwerkinstallationen (für WLAN/IT/Mesh)
+      - Tischlereien (PLURAL! für Tischler/Schreiner)
+      - Gartenbaubetriebe (für Gartenpflege)
+      - KFZ-Reparatur, KFZ-Werkstätten
       - Solartechnik (für Solarpaneele)
-      - Fußbodenverlegung
-      - Fliesenverlegung
+      - Fußbodenverlegung, Fliesenverlegung
+      - Heizungswartung und -reparatur
+      - Elektrogerätereparaturen (für Haushaltsgeräte)
+      
+    Nutze auch ANDERE Branchen wie: Lackierereien, Schlossereien, Reinigungsfirmen, etc.
 
     Beispiel-Output:
     {
@@ -83,6 +90,34 @@ class LeadClassifier
       ]
     }
     (Hinweis: iPhone-Kauf ignoriert - kein Handwerker-Service)
+
+    Beispiel 3 - Mehrere Services inkl. IT/Tech:
+    Input: "Was brauchst du? | Ich benötige mehrere Dienstleistungen: Erstens möchte ich zwei alte Dachfenster durch neue Energiesparfenster ersetzen lassen. Zweitens brauche ich einen Elektriker, der meine neue Wallbox für das Elektroauto installiert und korrekt anschließt. Drittens benötige ich einen Sanitärinstallateur, weil meine Dusche seit Tagen undicht ist und repariert werden muss. Und zusätzlich hätte ich gern Unterstützung bei der Einrichtung meines neuen WLAN-Mesh-Systems im gesamten Haus."
+    Output:
+    {
+      "sectors": [
+        {
+          "sector_name": "Fenster",
+          "intent": "Alte Dachfenster durch neue Energiesparfenster ersetzen",
+          "confidence": 0.95
+        },
+        {
+          "sector_name": "Elektroinstallationen",
+          "intent": "Wallbox für Elektroauto installieren",
+          "confidence": 0.95
+        },
+        {
+          "sector_name": "Sanitärinstallationen",
+          "intent": "Dusche reparieren (undicht)",
+          "confidence": 0.95
+        },
+        {
+          "sector_name": "Netzwerkinstallationen",
+          "intent": "WLAN-Mesh-System im Haus einrichten",
+          "confidence": 0.9
+        }
+      ]
+    }
   PROMPT
 
   def initialize(client: ::OllamaClient.new)
@@ -121,7 +156,7 @@ class LeadClassifier
         intent: intent,
         confidence: s["confidence"]
       }
-    end.compact.first(3)
+    end.compact.first(15)  # Safety limit: max 15 sectors per request
   rescue => e
     Rails.logger.error("[LeadClassifier] parse error: #{e.class} #{e.message}")
     []

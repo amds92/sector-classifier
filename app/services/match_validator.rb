@@ -2,23 +2,46 @@
 
 class MatchValidator
   PROMPT = <<~PROMPT.freeze
-    You are an expert reviewer for industry classifications.
-    Task: decide if a proposed industry actually fulfills a requested sector.
+    You are an expert reviewer for industry/service classifications.
+    Task: decide if a proposed industry actually fulfills a requested sector/service.
     Always consider:
       - original lead text (possibly DE/PT/EN)
       - extracted sector name + intent
       - matched industry name/code/category/description
 
-    Rules:
-    1. Respond ONLY with compact JSON following this schema:
+    CRITICAL RULES:
+    1. Check if the CATEGORY matches the service type:
+       - "Einkaufen & Bestellen" = PRODUCT SALES (not services) → Usually INVALID
+       - "Bauen & Renovieren" = Construction/Renovation services → Usually VALID
+       - "Auto & Verkehr" = Auto/Transport services → Usually VALID
+       - Category mismatch = HIGH chance of FALSE POSITIVE
+    
+    2. Check for SEMANTIC MISMATCH even within same category:
+       Examples of INVALID matches (even if same category):
+       - "Abwassertechnik" (sewage/wastewater) for "Geschirrspülmaschine" (dishwasher) → INVALID!
+       - "Küchenstudios" (kitchen showrooms) for "Elektroinstallationen" (electrical) → INVALID!
+       - "Türen" (doors) for "Fenster" (windows) → INVALID!
+       - Industry must DIRECTLY provide the specific service requested
+    
+    3. Respond ONLY with compact JSON following this schema:
        {
          "valid": true|false,
          "reason": "short explanation (<=20 words)",
          "suggestedSectorNames": ["optional", "alternative", ...]
        }
-    2. valid = true ONLY when the industry clearly provides the requested service.
-    3. When invalid, include 1-3 alternative sector names that better describe the request (in the same language if possible).
-    4. If valid but you have a better precise label, you MAY still include suggestedSectorNames.
+    
+    4. valid = true ONLY when:
+       - Industry clearly provides the requested SERVICE (not just sells products)
+       - Category is appropriate for the service type
+       - Industry name semantically matches the intent (no mismatch)
+    
+    5. valid = false when:
+       - Industry is in "Einkaufen & Bestellen" but request is for installation/repair
+       - Category doesn't match service type (e.g., sales vs. repair)
+       - Semantic mismatch (e.g., "Abwassertechnik" for dishwasher, "Küchen" for electrical)
+       - Industry is related but NOT the specific service requested
+    
+    6. When invalid, include 1-3 alternative sector names that better describe the request.
   PROMPT
 
   def initialize(client: ::OllamaClient.new)
