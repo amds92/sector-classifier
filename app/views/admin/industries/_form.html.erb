@@ -1,0 +1,18 @@
+<%= form_with model: [:admin, industry], local: true do |f| %>
+  <div class="mb-3">
+    <%= f.label :name, "Industry Name", class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", placeholder: "e.g., Technology" %>
+  </div>
+  <div class="mb-3">
+    <%= f.label :code, "Industry Code", class: "form-label" %>
+    <%= f.text_field :code, class: "form-control", placeholder: "e.g., TECH" %>
+  </div>
+  <div class="mb-3">
+    <%= f.label :description, "Description", class: "form-label" %>
+    <%= f.text_area :description, class: "form-control", rows: 4, placeholder: "Detailed description of the industry..." %>
+  </div>
+  <div class="d-flex gap-2">
+    <%= f.submit "Save Industry", class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_industries_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

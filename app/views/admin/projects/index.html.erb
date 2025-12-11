@@ -1,0 +1,59 @@
+<div class="fade-in">
+  <!-- Header -->
+  <div class="page-hero mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <span class="badge badge-info mb-2">Management</span>
+        <h1 class="page-title mb-2">Projects</h1>
+        <p class="page-subtitle mb-0">
+          Manage tenants, API keys, and access configurations.
+        </p>
+      </div>
+      <%= link_to new_admin_project_path, class: "btn btn-primary" do %>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="vertical-align: middle; margin-right: 0.5rem">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        New Project
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Projects Table -->
+  <div class="admin-card fade-in" style="animation-delay: 0.1s">
+    <div class="admin-card-header">
+      <h5 class="mb-0" style="font-weight: 600">All Projects</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Project Name</th>
+            <th>Status</th>
+            <th>Rate Limit</th>
+            <th>Industries</th>
+            <th>API Keys</th>
+            <th style="text-align: right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @projects.each do |project| %>
+            <tr>
+              <td><strong><%= project.name %></strong></td>
+              <td>
+                <span class="badge-modern <%= project.status == 'disabled' ? 'badge-danger' : 'badge-success' %>">
+                  <%= project.status || 'active' %>
+                </span>
+              </td>
+              <td><%= project.api_rate_limit || '—' %></td>
+              <td><%= project.industries_count %></td>
+              <td><%= project.api_keys_count %></td>
+              <td style="text-align: right">
+                <%= link_to "View Details", admin_project_path(project), class: "btn btn-outline", style: "padding: 0.375rem 0.875rem; font-size: 0.8125rem" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

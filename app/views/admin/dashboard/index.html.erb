@@ -1,0 +1,84 @@
+<div class="fade-in">
+  <!-- Header -->
+  <div class="page-hero mb-4">
+    <span class="badge badge-info mb-2">Overview</span>
+    <h1 class="page-title mb-2">Dashboard</h1>
+    <p class="page-subtitle mb-0">
+      Quick stats for projects, industries, and classification requests.
+    </p>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card fade-in" style="animation-delay: 0.1s">
+        <div class="stat-label">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
+          </svg>
+          Active Projects
+        </div>
+        <div class="stat-value"><%= number_with_delimiter(@projects_count) %></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card fade-in" style="animation-delay: 0.15s">
+        <div class="stat-label">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+          Industry Catalog
+        </div>
+        <div class="stat-value"><%= number_with_delimiter(@industries_count) %></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card fade-in" style="animation-delay: 0.2s">
+        <div class="stat-label">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Total Requests
+        </div>
+        <div class="stat-value"><%= number_with_delimiter(@requests_count) %></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Requests -->
+  <div class="admin-card fade-in" style="animation-delay: 0.25s">
+    <div class="admin-card-header">
+      <h5 class="mb-0" style="font-weight: 600">Latest Requests</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Industry</th>
+            <th>Score</th>
+            <th>Request Text</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @latest_requests.each do |req| %>
+            <tr>
+              <td><%= l(req.created_at, format: :short) %></td>
+              <td><strong><%= req.project.name %></strong></td>
+              <td>
+                <span class="badge-modern <%= req.status == 'ok' ? 'badge-success' : 'badge-danger' %>">
+                  <%= req.status %>
+                </span>
+              </td>
+              <td><%= req.industry&.name || "—" %></td>
+              <td><%= req.score&.round(3) || "—" %></td>
+              <td><%= truncate(req.request_text, length: 80) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+current directory: /Users/andresilva/Documents/projects/muller/sector-classifier/vendor/bundle/ruby/3.2.0/gems/racc-1.8.1/ext/racc/cparse
+/Users/andresilva/.rvm/rubies/ruby-3.2.2/bin/ruby extconf.rb
+creating Makefile
+
+current directory: /Users/andresilva/Documents/projects/muller/sector-classifier/vendor/bundle/ruby/3.2.0/gems/racc-1.8.1/ext/racc/cparse
+make DESTDIR\= sitearchdir\=./.gem.20251209-91673-1svaub sitelibdir\=./.gem.20251209-91673-1svaub clean
+
+current directory: /Users/andresilva/Documents/projects/muller/sector-classifier/vendor/bundle/ruby/3.2.0/gems/racc-1.8.1/ext/racc/cparse
+make DESTDIR\= sitearchdir\=./.gem.20251209-91673-1svaub sitelibdir\=./.gem.20251209-91673-1svaub
+compiling cparse.c
+linking shared-object racc/cparse.bundle
+ld: warning: -multiply_defined is obsolete
+ld: warning: ignoring duplicate libraries: '-lruby.3.2'
+
+current directory: /Users/andresilva/Documents/projects/muller/sector-classifier/vendor/bundle/ruby/3.2.0/gems/racc-1.8.1/ext/racc/cparse
+make DESTDIR\= sitearchdir\=./.gem.20251209-91673-1svaub sitelibdir\=./.gem.20251209-91673-1svaub install
+/usr/local/opt/coreutils/bin/ginstall -c -m 0755 cparse.bundle ./.gem.20251209-91673-1svaub/racc
+
+current directory: /Users/andresilva/Documents/projects/muller/sector-classifier/vendor/bundle/ruby/3.2.0/gems/racc-1.8.1/ext/racc/cparse
+make DESTDIR\= sitearchdir\=./.gem.20251209-91673-1svaub sitelibdir\=./.gem.20251209-91673-1svaub clean

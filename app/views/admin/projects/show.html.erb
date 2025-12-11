@@ -1,0 +1,144 @@
+<div class="fade-in">
+  <div class="page-hero mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <span class="badge badge-info mb-2">Project Details</span>
+        <h1 class="page-title mb-2"><%= @project.name %></h1>
+        <p class="page-subtitle mb-0">
+          <span class="badge-modern <%= @project.status == 'disabled' ? 'badge-danger' : 'badge-success' %>">
+            <%= @project.status || 'active' %>
+          </span>
+          <span style="margin-left: 1rem; color: var(--color-text-secondary)">
+            API Rate Limit: <%= @project.api_rate_limit || 'Unlimited' %> req/min
+          </span>
+        </p>
+      </div>
+      <%= link_to edit_admin_project_path(@project), class: "btn btn-outline" do %>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="vertical-align: middle; margin-right: 0.5rem">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+        Edit Project
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- API Keys -->
+    <div class="col-md-6">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0" style="font-weight: 600">API Keys</h5>
+            <%= button_to admin_project_api_keys_path(@project), method: :post, class: "btn btn-primary", style: "padding: 0.5rem 1rem; font-size: 0.875rem" do %>
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="vertical-align: middle; margin-right: 0.25rem">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Create Key
+            <% end %>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table-modern">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Status</th>
+                <th>Expires</th>
+                <th style="text-align: right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @project.api_keys.order(created_at: :desc).each do |key| %>
+                <tr>
+                  <td>
+                    <code style="background: var(--color-bg-tertiary); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem">
+                      <%= truncate(key.token, length: 30) %>
+                    </code>
+                  </td>
+                  <td>
+                    <span class="badge-modern badge-success" style="font-size: 0.6875rem">
+                      <%= key.status %>
+                    </span>
+                  </td>
+                  <td><%= key.expires_at&.strftime('%Y-%m-%d') || "—" %></td>
+                  <td style="text-align: right">
+                    <%= button_to "Delete", admin_project_api_key_path(@project, key), method: :delete, data: { confirm: "Delete this API key?" }, class: "btn btn-outline", style: "padding: 0.25rem 0.75rem; font-size: 0.75rem; color: var(--color-danger); border-color: rgba(239, 68, 68, 0.3)" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Industries -->
+    <div class="col-md-6">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">Allowed Industries</h5>
+        </div>
+        <div class="admin-card-body">
+          <%= form_with url: admin_project_industries_path(@project), method: :post, local: true do |f| %>
+            <div class="row g-2 align-items-end mb-3">
+              <div class="col">
+                <%= label_tag :industry_id, "Add Industry", class: "form-label" %>
+                <%= select_tag :industry_id, options_from_collection_for_select(Industry.order(:name), :id, :name), class: "form-control" %>
+              </div>
+              <div class="col-auto">
+                <%= f.submit "Add", class: "btn btn-primary", style: "margin-bottom: 0" %>
+              </div>
+            </div>
+          <% end %>
+          <div style="max-height: 400px; overflow-y: auto">
+            <% @project.industries.order(:name).each do |ind| %>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); margin-bottom: 0.5rem; background: var(--color-surface)">
+                <div>
+                  <strong style="color: var(--color-text-primary)"><%= ind.name %></strong>
+                  <span style="color: var(--color-text-tertiary); font-size: 0.875rem; margin-left: 0.5rem">(<%= ind.code %>)</span>
+                </div>
+                <%= button_to "Remove", admin_project_industry_path(@project, ind), method: :delete, class: "btn btn-outline", style: "padding: 0.25rem 0.75rem; font-size: 0.75rem; color: var(--color-danger); border-color: rgba(239, 68, 68, 0.3)" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Requests -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h5 class="mb-0" style="font-weight: 600">Recent Requests</h5>
+    </div>
+    <div class="table-responsive">
+      <% recent = @project.classification_requests.order(created_at: :desc).limit(15).includes(:industry) %>
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Industry</th>
+            <th>Score</th>
+            <th>Request Text</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recent.each do |req| %>
+            <tr>
+              <td><%= l(req.created_at, format: :short) %></td>
+              <td>
+                <span class="badge-modern <%= req.status == 'ok' ? 'badge-success' : 'badge-danger' %>">
+                  <%= req.status %>
+                </span>
+              </td>
+              <td><%= req.industry&.name || "—" %></td>
+              <td><%= req.score&.round(3) || "—" %></td>
+              <td><%= truncate(req.request_text, length: 80) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
