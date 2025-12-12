@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sector Classifier API - AI-Powered Industry Classification</title>
+    <meta name="description" content="Advanced AI-powered API for semantic classification of industries and sectors. Real-time processing, webhook integration, and enterprise-grade reliability.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .tech-grid {
+            background-image: 
+                linear-gradient(rgba(102, 126, 234, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 126, 234, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            80%, 100% {
+                transform: scale(1.2);
+                opacity: 0;
+            }
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .line-number {
+            color: #858585;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-white/80 backdrop-blur-md z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Sector Classifier</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#features" class="text-gray-700 hover:text-purple-600 transition">Features</a>
+                    <a href="#api" class="text-gray-700 hover:text-purple-600 transition">API</a>
+                    <a href="#docs" class="text-gray-700 hover:text-purple-600 transition">Documentation</a>
+                    <a href="#contact" class="text-gray-700 hover:text-purple-600 transition">Contact</a>
+                </div>
+                <a href="/api-docs" class="gradient-bg text-white px-6 py-2 rounded-lg hover:opacity-90 transition">
+                    API Docs
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 overflow-hidden tech-grid">
+        <div class="absolute inset-0 gradient-bg opacity-5"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="inline-block">
+                        <span class="gradient-bg text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            <i class="fas fa-bolt mr-2"></i>Powered by AI/ML
+                        </span>
+                    </div>
+                    <h1 class="text-5xl md:text-6xl font-bold text-gray-900 leading-tight">
+                        Intelligent Industry
+                        <span class="gradient-text block">Classification API</span>
+                    </h1>
+                    <p class="text-xl text-gray-600 leading-relaxed">
+                        Advanced semantic classification of industries and sectors using state-of-the-art AI. 
+                        Real-time processing, async webhooks, and enterprise-grade reliability.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="/api-docs" class="gradient-bg text-white px-8 py-4 rounded-lg font-semibold hover:opacity-90 transition text-center">
+                            <i class="fas fa-rocket mr-2"></i>Get Started
+                        </a>
+                        <a href="#api" class="bg-white text-purple-600 border-2 border-purple-600 px-8 py-4 rounded-lg font-semibold hover:bg-purple-50 transition text-center">
+                            <i class="fas fa-code mr-2"></i>View API
+                        </a>
+                    </div>
+                    <div class="flex items-center space-x-8 pt-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full pulse-ring"></div>
+                            <span class="text-sm text-gray-600">API Status: Online</span>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            <i class="fas fa-clock mr-2"></i>99.9% Uptime
+                        </div>
+                    </div>
+                </div>
+                <div class="animate-float">
+                    <div class="relative">
+                        <div class="absolute inset-0 gradient-bg opacity-20 rounded-3xl blur-3xl"></div>
+                        <div class="relative bg-white rounded-2xl shadow-2xl p-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-sm font-semibold text-gray-500">CLASSIFICATION REQUEST</span>
+                                <div class="flex space-x-2">
+                                    <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                </div>
+                            </div>
+                            <pre class="code-block p-4 text-sm overflow-x-auto"><code class="text-gray-300"><span class="line-number">1</span>  POST /api/v1/semantic_search
+<span class="line-number">2</span>  {
+<span class="line-number">3</span>    <span class="text-blue-400">"items"</span>: [{
+<span class="line-number">4</span>      <span class="text-blue-400">"question"</span>: <span class="text-green-400">"Was brauchst du?"</span>,
+<span class="line-number">5</span>      <span class="text-blue-400">"answers"</span>: [<span class="text-green-400">"Fenster einbauen"</span>]
+<span class="line-number">6</span>    }]
+<span class="line-number">7</span>  }</code></pre>
+                            <div class="mt-4 flex items-center text-green-500 text-sm">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                <span>Response: <strong>Fensterbau (0.95 confidence)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text">10ms</div>
+                    <div class="text-gray-600 mt-2">Avg Response Time</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text">99.9%</div>
+                    <div class="text-gray-600 mt-2">API Uptime</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text">1M+</div>
+                    <div class="text-gray-600 mt-2">Classifications/Month</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text">500+</div>
+                    <div class="text-gray-600 mt-2">Industry Categories</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Powerful Features</h2>
+                <p class="text-xl text-gray-600">Everything you need for industry classification at scale</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="feature-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-bolt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Real-Time & Async</h3>
+                    <p class="text-gray-600 mb-4">
+                        Choose between immediate synchronous responses or asynchronous processing with webhook callbacks.
+                    </p>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Sync mode for instant results</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Async mode with queue management</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Webhook delivery with retry logic</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-brain text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">AI-Powered</h3>
+                    <p class="text-gray-600 mb-4">
+                        Advanced semantic analysis using embeddings and machine learning for accurate classification.
+                    </p>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Semantic embeddings</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Multi-language support</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Confidence scoring</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-shield-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Enterprise Security</h3>
+                    <p class="text-gray-600 mb-4">
+                        Bank-level security with HMAC signatures, API key authentication, and rate limiting.
+                    </p>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>HMAC SHA256 signatures</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>API key authentication</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Rate limiting per project</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-layer-group text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Queue Management</h3>
+                    <p class="text-gray-600 mb-4">
+                        Built-in job queue with configurable concurrency limits and automatic processing.
+                    </p>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>1 active job per project</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Configurable queue size (1-50)</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>FIFO processing order</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-sync-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Smart Retry Logic</h3>
+                    <p class="text-gray-600 mb-4">
+                        Automatic retry with exponential backoff ensures reliable webhook delivery.
+                    </p>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>3 automatic retries</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Exponential backoff (1s, 5s, 25s)</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>10s timeout per attempt</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-chart-line text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Monitoring & Logs</h3>
+                    <p class="text-gray-600 mb-4">
+                        Complete visibility with real-time monitoring, detailed logs, and job status tracking.
+                    </p>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Real-time job status</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Detailed processing logs</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Performance metrics</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Example Section -->
+    <section id="api" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-4xl font-bold text-gray-900 mb-6">Simple & Powerful API</h2>
+                    <p class="text-xl text-gray-600 mb-8">
+                        Get started in minutes with our RESTful API. Full OpenAPI documentation included.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white font-bold">1</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Get your API Key</h4>
+                                <p class="text-gray-600">Sign up and obtain your unique API key from the admin panel.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white font-bold">2</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Make your first request</h4>
+                                <p class="text-gray-600">Send a POST request with your text and get instant classification.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white font-bold">3</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Integrate webhooks</h4>
+                                <p class="text-gray-600">Configure async mode with webhooks for scalable processing.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <a href="/api-docs" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition inline-block">
+                            <i class="fas fa-book mr-2"></i>Read Full Documentation
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <pre class="code-block p-6 text-sm overflow-x-auto"><code class="text-gray-300"><span class="text-gray-500"># Synchronous Request</span>
+curl -X POST "https://api.sector-classifier.com/api/v1/semantic_search" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [
+      {
+        "question": "Was brauchst du?",
+        "answers": ["Fenster einbauen", "WLAN einrichten"]
+      }
+    ]
+  }'
+
+<span class="text-gray-500"># Response</span>
+{
+  "results": [
+    {
+      "sector_name": <span class="text-green-400">"Fensterbau"</span>,
+      "confidence": <span class="text-yellow-400">0.95</span>,
+      "match": {
+        "id": <span class="text-yellow-400">1234</span>,
+        "name": <span class="text-green-400">"Fensterbau"</span>,
+        "code": <span class="text-green-400">"43320"</span>,
+        "category": <span class="text-green-400">"Construction & Renovation"</span>
+      }
+    }
+  ]
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Documentation Section -->
+    <section id="docs" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Complete Documentation</h2>
+                <p class="text-xl text-gray-600">Everything you need to integrate and succeed</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <a href="/api-docs" class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition group">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                        <i class="fas fa-file-code text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">API Reference</h3>
+                    <p class="text-gray-600 mb-4">
+                        Complete OpenAPI/Swagger documentation with interactive testing.
+                    </p>
+                    <span class="text-purple-600 font-semibold group-hover:underline">
+                        View Docs <i class="fas fa-arrow-right ml-2"></i>
+                    </span>
+                </a>
+
+                <a href="/ASYNC_WEBHOOK_GUIDE.md" class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition group">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                        <i class="fas fa-webhook text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Webhook Guide</h3>
+                    <p class="text-gray-600 mb-4">
+                        Detailed guide on async processing, webhooks, and queue management.
+                    </p>
+                    <span class="text-purple-600 font-semibold group-hover:underline">
+                        Read Guide <i class="fas fa-arrow-right ml-2"></i>
+                    </span>
+                </a>
+
+                <a href="/SWAGGER_DOCUMENTATION.md" class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition group">
+                    <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                        <i class="fas fa-book text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Integration Guide</h3>
+                    <p class="text-gray-600 mb-4">
+                        Step-by-step integration guide with code examples in multiple languages.
+                    </p>
+                    <span class="text-purple-600 font-semibold group-hover:underline">
+                        Get Started <i class="fas fa-arrow-right ml-2"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-4xl font-bold text-gray-900 mb-6">Get in Touch</h2>
+                    <p class="text-xl text-gray-600 mb-8">
+                        Ready to transform your industry classification? Our team is here to help you get started.
+                    </p>
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-envelope text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900 mb-1">Email</h4>
+                                <a href="mailto:sales@competencedata.de" class="text-purple-600 hover:underline">
+                                    sales@competencedata.de
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-phone text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900 mb-1">Phone</h4>
+                                <a href="tel:+499113409833 77" class="text-purple-600 hover:underline">
+                                    +49 911 340 98 33 77
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-map-marker-alt text-white"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900 mb-1">Address</h4>
+                                <p class="text-gray-600">
+                                    competence data GmbH & Co. KG<br>
+                                    Pretzfelder Straße 7 – 11<br>
+                                    90425 Nürnberg, Germany
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 rounded-2xl p-8">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Powered by</h3>
+                    <div class="flex items-center space-x-4 mb-8">
+                        <img src="https://www.competencedata.de/wp-content/uploads/2023/03/cropped-Logo-Competence_Data.png" alt="Competence Data" class="h-12">
+                    </div>
+                    <p class="text-gray-600 mb-6">
+                        Sector Classifier is powered by <strong>competence data</strong>, a leader in AI-driven data solutions, 
+                        B2B lead generation, and data cleaning services.
+                    </p>
+                    <a href="https://www.competencedata.de/" target="_blank" class="inline-flex items-center text-purple-600 font-semibold hover:underline">
+                        Visit competence data <i class="fas fa-external-link-alt ml-2 text-sm"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                            <i class="fas fa-brain text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold">Sector Classifier</span>
+                    </div>
+                    <p class="text-gray-400">
+                        AI-powered industry classification API for modern applications.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#features" class="hover:text-white transition">Features</a></li>
+                        <li><a href="#api" class="hover:text-white transition">API</a></li>
+                        <li><a href="/api-docs" class="hover:text-white transition">Documentation</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="https://www.competencedata.de/team/" target="_blank" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="#contact" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="https://www.competencedata.de/" target="_blank" class="hover:text-white transition">competence data</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="https://www.competencedata.de/datenschutz/" target="_blank" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="https://www.competencedata.de/impressum/" target="_blank" class="hover:text-white transition">Impressum</a></li>
+                        <li><a href="https://www.competencedata.de/allgemeine-geschaeftsbedingungen/" target="_blank" class="hover:text-white transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 competence data GmbH & Co. KG. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Animate on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
