@@ -1,0 +1,598 @@
+openapi: 3.0.1
+info:
+  title: Sector Classifier API
+  version: v1
+  description: |
+    ## Overview
+    API para classificação semântica de setores/indústrias usando AI/ML.
+    
+    Suporta dois modos de operação:
+    - **Sync Mode**: Resposta imediata (padrão)
+    - **Async Mode**: Processamento em background com webhook callback
+    
+    ## Authentication
+    Todas as requests requerem autenticação via Bearer token (API Key).
+    
+    ## Rate Limiting
+    - Configurável por projeto
+    - Default: 60 requests/minuto
+    
+    ## Async Processing
+    - 1 request ativo por projeto
+    - Queue de até 10 requests (configurável)
+    - Webhook delivery com 3 retries
+    - HMAC SHA256 signature para segurança
+    
+  contact:
+    name: API Support
+    email: support@sector-classifier.com
+  
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://api.sector-classifier.com
+    description: Production server
+
+paths:
+  /api/v1/health:
+    get:
+      summary: Health Check
+      description: Verifica se a API está disponível e funcional
+      tags:
+        - Health
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: '2025-12-12T12:00:00Z'
+                  version:
+                    type: string
+                    example: '1.0.0'
+                    
+  /api/v1/semantic_search:
+    post:
+      summary: Semantic Classification (Sync/Async)
+      description: |
+        Classifica texto em setores/indústrias usando embeddings semânticos e AI.
+        
+        ## Sync Mode (default)
+        Retorna resultados imediatamente. Ideal para requests simples.
+        
+        ## Async Mode (?async=true)
+        Retorna job_id imediatamente. Resultados enviados via webhook ou GET /jobs/:id.
+        Ideal para:
+        - Múltiplos serviços num único request
+        - Alta carga de processamento
+        - Necessidade de webhook callback
+        
+      tags:
+        - Classification
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: async
+          schema:
+            type: boolean
+            default: false
+          description: Enable async processing mode
+          example: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/SemanticSearchMultipleItems'
+                - $ref: '#/components/schemas/SemanticSearchSingleText'
+            examples:
+              multiple_items:
+                summary: Multiple Items (Recommended)
+                value:
+                  items:
+                    - question: "Was brauchst du?"
+                      answers:
+                        - "Dachfenster ersetzen"
+                        - "WLAN-Mesh einrichten"
+                        - "Dusche reparieren"
+              single_text:
+                summary: Single Text
+                value:
+                  text: "Ich brauche einen Elektriker für Hausinstallation"
+              generic_question:
+                summary: Generic Question (Sonstiges)
+                value:
+                  items:
+                    - question: "Sonstiges"
+                      answers:
+                        - "Photovoltaikanlage installieren"
+                        - "Garten pflegen"
+      responses:
+        '200':
+          description: Sync mode - Classification completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResponse'
+              examples:
+                success:
+                  summary: Successful Classification
+                  value:
+                    results:
+                      - sector_name: "Elektroinstallationen"
+                        intent: "Hausinstallation durchführen"
+                        confidence: 0.95
+                        match:
+                          id: 3812
+                          name: "Elektroinstallationen"
+                          code: "43210"
+                          category: "Bauen & Renovieren"
+                          score: 1.0
+                          method: "direct"
+                no_match:
+                  summary: No Match Found
+                  value:
+                    results:
+                      - sector_name: "Unknown service"
+                        intent: "..."
+                        confidence: 0.3
+                        match: null
+        '202':
+          description: Async mode - Request queued for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AsyncAcceptedResponse'
+              examples:
+                queued:
+                  summary: Request Queued
+                  value:
+                    job_id: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "queued"
+                    message: "Request queued for processing"
+                    queue_position: 2
+                    status_url: "http://localhost:3000/api/v1/jobs/550e8400-e29b-41d4-a716-446655440000"
+                processing:
+                  summary: Request Processing Immediately
+                  value:
+                    job_id: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "processing"
+                    message: "Request is being processed"
+                    status_url: "http://localhost:3000/api/v1/jobs/550e8400-e29b-41d4-a716-446655440000"
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '503':
+          description: Queue full - Cannot accept more requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Queue full"
+                  message:
+                    type: string
+                    example: "Project queue is full (max: 10)"
+                  max_queue_size:
+                    type: integer
+                    example: 10
+                    
+  /api/v1/jobs/{job_id}:
+    get:
+      summary: Get Job Status
+      description: |
+        Verifica o status de um job assíncrono e obtém resultados quando completo.
+        
+        ## Job Statuses
+        - `queued`: Aguardando processamento
+        - `processing`: Sendo processado
+        - `completed`: Processamento completo (resultados disponíveis)
+        - `failed`: Falha no processamento
+        
+      tags:
+        - Jobs
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Job ID retornado ao criar request async
+          example: "550e8400-e29b-41d4-a716-446655440000"
+      responses:
+        '200':
+          description: Job status retrieved successfully
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/JobStatusQueued'
+                  - $ref: '#/components/schemas/JobStatusProcessing'
+                  - $ref: '#/components/schemas/JobStatusCompleted'
+                  - $ref: '#/components/schemas/JobStatusFailed'
+              examples:
+                queued:
+                  summary: Job Queued
+                  value:
+                    job_id: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "queued"
+                    created_at: "2025-12-12T12:00:00Z"
+                    queue_position: 3
+                processing:
+                  summary: Job Processing
+                  value:
+                    job_id: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "processing"
+                    created_at: "2025-12-12T12:00:00Z"
+                    started_at: "2025-12-12T12:00:05Z"
+                completed:
+                  summary: Job Completed
+                  value:
+                    job_id: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "completed"
+                    created_at: "2025-12-12T12:00:00Z"
+                    started_at: "2025-12-12T12:00:05Z"
+                    completed_at: "2025-12-12T12:00:08Z"
+                    processing_time_ms: 3000
+                    webhook_delivered: true
+                    result:
+                      results:
+                        - sector_name: "Elektroinstallationen"
+                          match:
+                            id: 3812
+                            name: "Elektroinstallationen"
+                            score: 1.0
+                      timestamp: "2025-12-12T12:00:08Z"
+                failed:
+                  summary: Job Failed
+                  value:
+                    job_id: "550e8400-e29b-41d4-a716-446655440000"
+                    status: "failed"
+                    created_at: "2025-12-12T12:00:00Z"
+                    started_at: "2025-12-12T12:00:05Z"
+                    completed_at: "2025-12-12T12:00:08Z"
+                    processing_time_ms: 3000
+                    error: "Elasticsearch connection timeout"
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Forbidden - Job belongs to different project
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized"
+        '404':
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Job not found"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API Key
+      description: API Key obtido no admin panel (Projects → API Keys)
+      
+  schemas:
+    SemanticSearchMultipleItems:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          description: Array de items para classificar (suporta múltiplos serviços)
+          minItems: 1
+          items:
+            type: object
+            required:
+              - question
+            properties:
+              question:
+                type: string
+                description: Pergunta/prompt principal
+                example: "Was brauchst du?"
+              answers:
+                type: array
+                description: Respostas/serviços solicitados
+                items:
+                  type: string
+                example:
+                  - "Dachfenster ersetzen"
+                  - "WLAN einrichten"
+                  
+    SemanticSearchSingleText:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          description: Texto livre para classificar
+          example: "Ich brauche einen Elektriker"
+          
+    SyncResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              sector_name:
+                type: string
+                description: Nome do setor classificado pelo AI
+                example: "Elektroinstallationen"
+              intent:
+                type: string
+                description: Intenção extraída do texto
+                example: "Hausinstallation durchführen"
+              confidence:
+                type: number
+                format: float
+                description: Confiança da classificação AI (0-1)
+                example: 0.95
+              match:
+                oneOf:
+                  - $ref: '#/components/schemas/IndustryMatch'
+                  - type: "null"
+                description: Indústria matched ou null se não encontrado
+                
+    IndustryMatch:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID da indústria
+          example: 3812
+        name:
+          type: string
+          description: Nome da indústria
+          example: "Elektroinstallationen"
+        code:
+          type: string
+          description: Código da indústria
+          example: "43210"
+        category:
+          type: string
+          description: Categoria da indústria
+          example: "Bauen & Renovieren"
+        score:
+          type: number
+          format: float
+          description: Score de similaridade (0-1)
+          example: 1.0
+        method:
+          type: string
+          enum: [direct, vector, text, validated, suggestion]
+          description: Método de matching usado
+          example: "direct"
+          
+    AsyncAcceptedResponse:
+      type: object
+      required:
+        - job_id
+        - status
+        - status_url
+      properties:
+        job_id:
+          type: string
+          format: uuid
+          description: ID único do job
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        status:
+          type: string
+          enum: [queued, processing]
+          description: Status atual do job
+          example: "queued"
+        message:
+          type: string
+          description: Mensagem descritiva
+          example: "Request queued for processing"
+        queue_position:
+          type: integer
+          description: Posição na queue (apenas para status=queued)
+          example: 2
+        status_url:
+          type: string
+          format: uri
+          description: URL para verificar status do job
+          example: "http://localhost:3000/api/v1/jobs/550e8400-e29b-41d4-a716-446655440000"
+          
+    JobStatusQueued:
+      type: object
+      required:
+        - job_id
+        - status
+        - created_at
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued]
+        created_at:
+          type: string
+          format: date-time
+        queue_position:
+          type: integer
+          description: Posição na queue
+          
+    JobStatusProcessing:
+      type: object
+      required:
+        - job_id
+        - status
+        - created_at
+        - started_at
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [processing]
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          
+    JobStatusCompleted:
+      type: object
+      required:
+        - job_id
+        - status
+        - created_at
+        - started_at
+        - completed_at
+        - result
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [completed]
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+        processing_time_ms:
+          type: integer
+          description: Tempo de processamento em millisegundos
+        webhook_delivered:
+          type: boolean
+          description: Se webhook foi entregue com sucesso
+        result:
+          $ref: '#/components/schemas/SyncResponse'
+          
+    JobStatusFailed:
+      type: object
+      required:
+        - job_id
+        - status
+        - created_at
+        - error
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [failed]
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+        processing_time_ms:
+          type: integer
+        error:
+          type: string
+          description: Mensagem de erro
+          example: "Elasticsearch connection timeout"
+          
+    WebhookPayload:
+      type: object
+      description: |
+        Payload enviado via POST para webhook_url quando job completa.
+        
+        Headers incluídos:
+        - Content-Type: application/json
+        - X-Webhook-Signature: HMAC SHA256 do payload
+        - X-Job-ID: job_id
+        - X-Project-ID: project_id
+        - User-Agent: SectorClassifier-Webhook/1.0
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        project_id:
+          type: integer
+        status:
+          type: string
+          enum: [completed, failed]
+        request_text:
+          type: string
+          description: Request original (JSON string)
+        result:
+          oneOf:
+            - $ref: '#/components/schemas/SyncResponse'
+            - type: object
+              properties:
+                error:
+                  type: string
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+        processing_time_ms:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+          
+  responses:
+    UnauthorizedError:
+      description: Authentication required or invalid API key
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Unauthorized"
+              message:
+                type: string
+                example: "Invalid or missing API key"
+
+tags:
+  - name: Health
+    description: Health check endpoints
+  - name: Classification
+    description: Semantic classification endpoints (sync and async)
+  - name: Jobs
+    description: Async job status and management

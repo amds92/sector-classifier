@@ -27,6 +27,10 @@ Rails.application.routes.draw do
     post 'two_factor/regenerate_backup_codes', to: 'two_factor#regenerate_backup_codes'
   end
 
+  # API Documentation (Swagger UI)
+  mount Rswag::Ui::Engine => '/api-docs'
+  mount Rswag::Api::Engine => '/api-docs'
+
   namespace :api do
     namespace :v1 do
       get "health", to: "health#show"
