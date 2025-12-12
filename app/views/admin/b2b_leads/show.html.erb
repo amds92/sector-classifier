@@ -1,0 +1,95 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="mb-6">
+    <%= link_to '← Back to Leads', admin_b2b_leads_path, class: "text-purple-600 hover:underline" %>
+  </div>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+      <h2 class="text-2xl font-bold text-gray-900"><%= @lead.company_name %></h2>
+      <p class="text-gray-600 mt-1">Submitted on <%= @lead.created_at.strftime('%B %d, %Y at %H:%M') %></p>
+    </div>
+
+    <div class="px-6 py-6">
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
+          
+          <div class="space-y-4">
+            <div>
+              <label class="text-sm font-medium text-gray-500">Contact Name</label>
+              <p class="text-gray-900 mt-1"><%= @lead.contact_name %></p>
+            </div>
+            
+            <div>
+              <label class="text-sm font-medium text-gray-500">Email</label>
+              <p class="text-gray-900 mt-1"><%= mail_to @lead.email, @lead.email, class: "text-purple-600 hover:underline" %></p>
+            </div>
+            
+            <% if @lead.phone.present? %>
+            <div>
+              <label class="text-sm font-medium text-gray-500">Phone</label>
+              <p class="text-gray-900 mt-1"><%= @lead.phone %></p>
+            </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Company Details</h3>
+          
+          <div class="space-y-4">
+            <% if @lead.industry.present? %>
+            <div>
+              <label class="text-sm font-medium text-gray-500">Industry</label>
+              <p class="text-gray-900 mt-1"><%= @lead.industry %></p>
+            </div>
+            <% end %>
+            
+            <% if @lead.company_size.present? %>
+            <div>
+              <label class="text-sm font-medium text-gray-500">Company Size</label>
+              <p class="text-gray-900 mt-1"><%= @lead.company_size %> employees</p>
+            </div>
+            <% end %>
+            
+            <div>
+              <label class="text-sm font-medium text-gray-500">Status</label>
+              <p class="mt-1">
+                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= B2bLead.status_badge_color(@lead.status) %>">
+                  <%= @lead.status.titleize %>
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if @lead.message.present? %>
+      <div class="mt-6 pt-6 border-t border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900 mb-3">Message</h3>
+        <div class="bg-gray-50 rounded-lg p-4">
+          <%= simple_format(@lead.message, class: "text-gray-900") %>
+        </div>
+      </div>
+      <% end %>
+
+      <% if @lead.notes.present? %>
+      <div class="mt-6 pt-6 border-t border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900 mb-3">Internal Notes</h3>
+        <div class="bg-yellow-50 rounded-lg p-4">
+          <%= simple_format(@lead.notes, class: "text-gray-900") %>
+        </div>
+      </div>
+      <% end %>
+
+      <div class="mt-8 pt-6 border-t border-gray-200 flex justify-between">
+        <div>
+          <%= link_to 'Edit Lead', edit_admin_b2b_lead_path(@lead), class: "bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700" %>
+        </div>
+        <div>
+          <%= link_to 'Delete Lead', admin_b2b_lead_path(@lead), method: :delete, data: { confirm: 'Are you sure you want to delete this lead?' }, class: "bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

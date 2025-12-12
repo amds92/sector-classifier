@@ -27,6 +27,9 @@ Rails.application.routes.draw do
     post 'two_factor/regenerate_backup_codes', to: 'two_factor#regenerate_backup_codes'
   end
 
+  # B2B Lead capture (public endpoint)
+  resources :b2b_leads, only: [:create]
+  
   # API Documentation (Swagger UI)
   mount Rswag::Ui::Engine => '/api-docs' if defined?(Rswag::Ui)
   mount Rswag::Api::Engine => '/api-docs' if defined?(Rswag::Api)
@@ -82,5 +85,8 @@ Rails.application.routes.draw do
     end
     resources :industries
     resources :classification_requests, only: [:index]
+    
+    # B2B Leads management
+    resources :b2b_leads, only: [:index, :show, :edit, :update, :destroy]
   end
 end
