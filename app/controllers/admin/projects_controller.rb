@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::ProjectsController < Admin::BaseController
-  before_action :set_project, only: %i[show update destroy]
+  before_action :set_project, only: %i[show update destroy regenerate_webhook_secret]
 
   def index
     @projects = Project.all.order(:name)
@@ -67,6 +67,14 @@ class Admin::ProjectsController < Admin::BaseController
     end
   end
 
+  def regenerate_webhook_secret
+    @project.regenerate_webhook_secret!
+    respond_to do |format|
+      format.html { redirect_to admin_project_path(@project), notice: "Webhook secret regenerated successfully" }
+      format.json { render json: { webhook_secret: @project.webhook_secret } }
+    end
+  end
+
   private
 
   def set_project
@@ -74,6 +82,6 @@ class Admin::ProjectsController < Admin::BaseController
   end
 
   def project_params
-    params.require(:project).permit(:name, :status, :api_rate_limit)
+    params.require(:project).permit(:name, :status, :api_rate_limit, :webhook_url, :webhook_enabled, :max_queue_size)
   end
 end

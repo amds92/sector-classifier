@@ -11,6 +11,45 @@
     <%= f.label :api_rate_limit, "API Rate Limit (requests/minute)", class: "form-label" %>
     <%= f.number_field :api_rate_limit, class: "form-control", placeholder: "60" %>
   </div>
+  
+  <hr class="my-4">
+  
+  <h3 class="mb-3">Async Processing & Webhook Configuration</h3>
+  
+  <div class="mb-3">
+    <%= f.label :max_queue_size, "Max Queue Size", class: "form-label" %>
+    <%= f.number_field :max_queue_size, class: "form-control", placeholder: "10", min: 1, max: 50 %>
+    <small class="text-muted">Maximum number of queued requests per project (1-50)</small>
+  </div>
+  
+  <div class="mb-3">
+    <div class="form-check">
+      <%= f.check_box :webhook_enabled, class: "form-check-input" %>
+      <%= f.label :webhook_enabled, "Enable Webhook Delivery", class: "form-check-label" %>
+    </div>
+    <small class="text-muted">Send results to webhook URL when processing completes</small>
+  </div>
+  
+  <div class="mb-3">
+    <%= f.label :webhook_url, "Webhook URL", class: "form-label" %>
+    <%= f.url_field :webhook_url, class: "form-control", placeholder: "https://your-api.com/webhooks/classifications" %>
+    <small class="text-muted">HTTPS URL where results will be sent via POST</small>
+  </div>
+  
+  <% if project.persisted? && project.webhook_secret.present? %>
+    <div class="mb-3">
+      <%= f.label :webhook_secret, "Webhook Secret (for HMAC signature)", class: "form-label" %>
+      <div class="input-group">
+        <input type="password" class="form-control" value="<%= project.webhook_secret %>" readonly>
+        <%= link_to "Regenerate", [:regenerate_webhook_secret, :admin, project], 
+            method: :post, 
+            class: "btn btn-outline-secondary",
+            data: { confirm: 'Are you sure? This will invalidate the current secret.' } %>
+      </div>
+      <small class="text-muted">Use this secret to verify webhook signatures (X-Webhook-Signature header)</small>
+    </div>
+  <% end %>
+  
   <div class="d-flex gap-2">
     <%= f.submit "Save Project", class: "btn btn-primary" %>
     <%= link_to "Cancel", admin_projects_path, class: "btn btn-outline" %>

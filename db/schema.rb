@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_12_11_170200) do
+ActiveRecord::Schema[7.1].define(version: 2025_12_12_120930) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -38,9 +38,20 @@ ActiveRecord::Schema[7.1].define(version: 2025_12_11_170200) do
     t.jsonb "meta_data", default: {}
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "job_id"
+    t.string "job_status", default: "sync", null: false
+    t.datetime "webhook_delivered_at"
+    t.integer "webhook_response_code"
+    t.text "webhook_error"
+    t.integer "retry_count", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
     t.index ["api_key_id"], name: "index_classification_requests_on_api_key_id"
     t.index ["created_at"], name: "index_classification_requests_on_created_at"
     t.index ["industry_id"], name: "index_classification_requests_on_industry_id"
+    t.index ["job_id"], name: "index_classification_requests_on_job_id", unique: true
+    t.index ["job_status"], name: "index_classification_requests_on_job_status"
+    t.index ["project_id", "job_status"], name: "index_classification_requests_on_project_id_and_job_status"
     t.index ["project_id"], name: "index_classification_requests_on_project_id"
     t.index ["status"], name: "index_classification_requests_on_status"
   end
@@ -89,6 +100,12 @@ ActiveRecord::Schema[7.1].define(version: 2025_12_11_170200) do
     t.integer "api_rate_limit"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "webhook_url"
+    t.string "webhook_secret"
+    t.integer "active_jobs_count", default: 0, null: false
+    t.integer "max_queue_size", default: 10, null: false
+    t.boolean "webhook_enabled", default: false, null: false
+    t.index ["webhook_url"], name: "index_projects_on_webhook_url"
   end
 
   create_table "request_classification_logs", force: :cascade do |t|

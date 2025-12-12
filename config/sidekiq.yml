@@ -1,0 +1,14 @@
+:concurrency: 5
+:timeout: 120
+:max_retries: 3
+
+:queues:
+  - [critical, 2]
+  - [default, 1]
+  - [low, 1]
+
+production:
+  :concurrency: 10
+  
+development:
+  :concurrency: 2

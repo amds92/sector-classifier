@@ -32,6 +32,9 @@ Rails.application.routes.draw do
       get "health", to: "health#show"
       post "classify", to: "classifications#create"
       post "semantic_search", to: "semantic_search#create"
+      
+      # Async job status endpoint
+      resources :jobs, only: [:show]
     end
   end
 
@@ -67,6 +70,9 @@ Rails.application.routes.draw do
     end
     
     resources :projects do
+      member do
+        post :regenerate_webhook_secret
+      end
       resources :api_keys, only: %i[index create update destroy]
       resources :industries, controller: "project_industries", only: %i[index create destroy]
     end

@@ -7,6 +7,58 @@ class Api::V1::SemanticSearchController < Api::V1::BaseController
   MIN_TEXT_SCORE   = ENV.fetch("SEMANTIC_MIN_TEXT_SCORE", "0.6").to_f
 
   def create
+    # Check if async mode is requested
+    if params[:async] == true || params[:async] == 'true'
+      handle_async_request
+    else
+      handle_sync_request
+    end
+  end
+  
+  def handle_async_request
+    items = params[:items]
+    text = params[:text]
+    
+    # Create classification request record
+    request = current_project.classification_requests.create!(
+      api_key: current_api_key,
+      request_text: (items || { text: text }).to_json,
+      status: 'ok',
+      job_status: 'queued'
+    )
+    
+    # Enqueue or process via queue manager
+    queue_manager = ProjectQueueManager.new
+    result = queue_manager.enqueue_or_process(request)
+    
+    case result[:status]
+    when :rejected
+      render json: {
+        error: 'Queue full',
+        message: "Project queue is full (max: #{current_project.max_queue_size})",
+        max_queue_size: current_project.max_queue_size
+      }, status: :service_unavailable
+      
+    when :queued
+      render json: {
+        job_id: request.job_id,
+        status: 'queued',
+        message: 'Request queued for processing',
+        queue_position: result[:position],
+        status_url: api_v1_job_url(request.job_id)
+      }, status: :accepted
+      
+    when :processing
+      render json: {
+        job_id: request.job_id,
+        status: 'processing',
+        message: 'Request is being processed',
+        status_url: api_v1_job_url(request.job_id)
+      }, status: :accepted
+    end
+  end
+  
+  def handle_sync_request
     items = params[:items]
 
     if items.is_a?(Array) && items.present?
