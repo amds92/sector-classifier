@@ -28,8 +28,8 @@ Rails.application.routes.draw do
   end
 
   # API Documentation (Swagger UI)
-  mount Rswag::Ui::Engine => '/api-docs'
-  mount Rswag::Api::Engine => '/api-docs'
+  mount Rswag::Ui::Engine => '/api-docs' if defined?(Rswag::Ui)
+  mount Rswag::Api::Engine => '/api-docs' if defined?(Rswag::Api)
 
   namespace :api do
     namespace :v1 do

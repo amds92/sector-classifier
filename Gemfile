@@ -45,6 +45,7 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ]
   
   # API documentation
+  gem 'rswag-api'
   gem 'rswag-specs'
 end
 
