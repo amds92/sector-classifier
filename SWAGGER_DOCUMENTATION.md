@@ -2,11 +2,11 @@
 
 ## Overview
 
-Documentação completa e interativa da API usando Swagger UI (OpenAPI 3.0).
+Complete and interactive API documentation using Swagger UI (OpenAPI 3.0).
 
 ---
 
-## Acesso à Documentação
+## Accessing the Documentation
 
 ### Development
 
@@ -14,7 +14,7 @@ Documentação completa e interativa da API usando Swagger UI (OpenAPI 3.0).
 # Start server
 rails s
 
-# Aceder Swagger UI
+# Access Swagger UI
 http://localhost:3000/api-docs
 ```
 
@@ -26,91 +26,91 @@ https://your-domain.com/api-docs
 
 ---
 
-## O que está Documentado
+## What's Documented
 
-### ✅ Endpoints Completos
+### ✅ Complete Endpoints
 
 1. **Health Check** (`GET /api/v1/health`)
-   - Verificação de disponibilidade da API
+   - API availability verification
 
 2. **Semantic Search** (`POST /api/v1/semantic_search`)
-   - Modo síncrono (resposta imediata)
-   - Modo assíncrono (`?async=true`)
-   - Múltiplos exemplos de request/response
-   - Schemas detalhados
+   - Synchronous mode (immediate response)
+   - Asynchronous mode (`?async=true`)
+   - Multiple request/response examples
+   - Detailed schemas
 
 3. **Job Status** (`GET /api/v1/jobs/:job_id`)
-   - Verificar status de jobs assíncronos
-   - Obter resultados quando completo
-   - Estados: queued, processing, completed, failed
+   - Check async job status
+   - Retrieve results when complete
+   - States: queued, processing, completed, failed
 
-### ✅ Componentes Documentados
+### ✅ Documented Components
 
 - **Authentication**: Bearer token (API Key)
-- **Request Schemas**: Todos os formatos aceites
-- **Response Schemas**: Todos os status codes possíveis
-- **Examples**: Casos de uso reais e edge cases
+- **Request Schemas**: All accepted formats
+- **Response Schemas**: All possible status codes
+- **Examples**: Real use cases and edge cases
 - **Error Responses**: 401, 403, 404, 503
-- **Webhook Payload**: Formato completo com headers
+- **Webhook Payload**: Complete format with headers
 
-### ✅ Recursos Adicionais
+### ✅ Additional Resources
 
-- Descrições detalhadas de cada campo
-- Exemplos interativos (pode testar direto no browser)
-- Validação de schemas
-- Enums para valores fixos
-- Formatos (uuid, date-time, uri)
+- Detailed descriptions for each field
+- Interactive examples (test directly in browser)
+- Schema validation
+- Enums for fixed values
+- Formats (uuid, date-time, uri)
 
 ---
 
-## Como Testar na UI
+## How to Test in the UI
 
-### 1. Obter API Key
+### 1. Obtain API Key
 
 ```
-1. Login no admin panel: http://localhost:3000/admin
+1. Login to admin panel: http://localhost:3000/admin
 2. Projects → Select project → API Keys
 3. Copy API key
 ```
 
-### 2. Autenticar no Swagger UI
+### 2. Authenticate in Swagger UI
 
 ```
-1. Aceder http://localhost:3000/api-docs
-2. Click no botão "Authorize" (cadeado)
-3. Inserir: Bearer YOUR_API_KEY
-4. Click "Authorize" e "Close"
+1. Access http://localhost:3000/api-docs
+2. Click "Authorize" button (padlock)
+3. Enter: Bearer YOUR_API_KEY
+4. Click "Authorize" and "Close"
 ```
 
-### 3. Testar Endpoints
+### 3. Test Endpoints
 
 ```
-1. Expandir endpoint (ex: POST /api/v1/semantic_search)
+1. Expand endpoint (e.g., POST /api/v1/semantic_search)
 2. Click "Try it out"
-3. Modificar request body (ou usar exemplo)
+3. Modify request body (or use example)
 4. Click "Execute"
-5. Ver response (status code, body, headers)
+5. View response (status code, body, headers)
 ```
 
 ---
 
-## Estrutura da Documentação
+## Documentation Structure
 
 ```yaml
 swagger/
 └── v1/
-    └── swagger.yaml         # Spec OpenAPI 3.0 completa
+    └── swagger.yaml         # Complete OpenAPI 3.0 spec
 
 config/initializers/
-├── rswag_api.rb            # Configuração API
-└── rswag_ui.rb             # Configuração UI
+├── rswag_api.rb            # API configuration
+└── rswag_ui.rb             # UI configuration
 ```
 
 ---
 
-## Exemplos de Uso
+## Usage Examples
 
-### Sync Request
+### Synchronous Request
 
 ```bash
 curl -X POST "http://localhost:3000/api/v1/semantic_search" \
@@ -126,7 +126,7 @@ curl -X POST "http://localhost:3000/api/v1/semantic_search" \
   }'
 ```
 
-### Async Request
+### Asynchronous Request
 
 ```bash
 curl -X POST "http://localhost:3000/api/v1/semantic_search?async=true" \
@@ -160,7 +160,7 @@ curl "http://localhost:3000/api/v1/jobs/550e8400-..." \
 
 ## Schema Validation
 
-Todos os requests e responses têm schemas validados:
+All requests and responses have validated schemas:
 
 ```yaml
 # Request Schema
@@ -208,17 +208,17 @@ SyncResponse:
 
 ## Webhook Documentation
 
-A documentação inclui o formato completo do webhook payload:
+Documentation includes complete webhook payload format:
 
 ```yaml
 WebhookPayload:
   type: object
   description: |
-    Payload enviado via POST para webhook_url quando job completa.
+    Payload sent via POST to webhook_url when job completes.
     
-    Headers incluídos:
+    Headers included:
     - Content-Type: application/json
-    - X-Webhook-Signature: HMAC SHA256 do payload
+    - X-Webhook-Signature: HMAC SHA256 of payload
     - X-Job-ID: job_id
     - X-Project-ID: project_id
   properties:
@@ -230,40 +230,40 @@ WebhookPayload:
       enum: [completed, failed]
     result:
       $ref: '#/components/schemas/SyncResponse'
-    # ... outros campos
+    # ... other fields
 ```
 
 ---
 
-## Exportar Documentação
+## Export Documentation
 
 ### JSON Format
 
 ```bash
-# Aceder diretamente ao JSON
+# Access YAML directly
 curl http://localhost:3000/api-docs/v1/swagger.yaml
 ```
 
-### Usar em Ferramentas Externas
+### Use in External Tools
 
-O arquivo `swagger.yaml` pode ser importado em:
+The `swagger.yaml` file can be imported into:
 
 - **Postman**: Import → OpenAPI 3.0
 - **Insomnia**: Import Data → From URL
 - **Swagger Editor**: https://editor.swagger.io
-- **API Clients**: Qualquer tool que suporte OpenAPI 3.0
+- **API Clients**: Any tool supporting OpenAPI 3.0
 
 ---
 
-## Customização
+## Customization
 
-### Adicionar Novo Endpoint
+### Add New Endpoint
 
-1. Editar `swagger/v1/swagger.yaml`
-2. Adicionar path e schema
+1. Edit `swagger/v1/swagger.yaml`
+2. Add path and schema
 3. Refresh Swagger UI
 
-Exemplo:
+Example:
 
 ```yaml
 paths:
@@ -282,7 +282,7 @@ paths:
           description: Success
 ```
 
-### Adicionar Novo Schema
+### Add New Schema
 
 ```yaml
 components:
@@ -294,8 +294,8 @@ components:
       properties:
         field1:
           type: string
-          description: Campo obrigatório
-          example: "valor"
+          description: Required field
+          example: "value"
 ```
 
 ---
@@ -305,7 +305,7 @@ components:
 ### Security
 
 ```yaml
-# Opcional: Proteger Swagger UI com autenticação básica
+# Optional: Protect Swagger UI with basic auth
 # config/initializers/rswag_ui.rb
 
 Rswag::Ui.configure do |c|
@@ -316,14 +316,14 @@ end
 
 ### Performance
 
-- Swagger UI carrega spec completa no browser
-- Para specs muito grandes (>100 endpoints), considerar split por módulos
-- Cache do YAML em produção
+- Swagger UI loads complete spec in browser
+- For very large specs (>100 endpoints), consider splitting by modules
+- Cache YAML in production
 
 ### Hosting
 
 ```yaml
-# Update servers em swagger.yaml para produção
+# Update servers in swagger.yaml for production
 servers:
   - url: https://api.production.com
     description: Production server
@@ -337,7 +337,7 @@ servers:
 
 ## Troubleshooting
 
-### Swagger UI não carrega
+### Swagger UI doesn't load
 
 ```bash
 # Check routes
@@ -347,20 +347,20 @@ rails routes | grep swagger
 # /api-docs  Rswag::Ui::Engine
 ```
 
-### Erro "Unable to render this definition"
+### Error "Unable to render this definition"
 
 ```bash
-# Validar YAML syntax
+# Validate YAML syntax
 ruby -ryaml -e "YAML.load_file('swagger/v1/swagger.yaml')"
 
-# Ou usar online validator
+# Or use online validator
 # https://apitools.dev/swagger-parser/online/
 ```
 
-### Mudanças não aparecem
+### Changes don't appear
 
 ```bash
-# Clear cache e restart
+# Clear cache and restart
 rm -rf tmp/cache
 rails restart
 ```
@@ -378,19 +378,19 @@ rails restart
 
 ## Future Enhancements
 
-- [ ] Adicionar exemplos de código em múltiplas linguagens
-- [ ] Documentar rate limiting headers
-- [ ] Adicionar webhook signature verification examples
-- [ ] Documentar pagination (se implementado)
-- [ ] Adicionar versioning strategy (v2, v3, etc.)
-- [ ] Mock server para testes
+- [ ] Add code examples in multiple languages
+- [ ] Document rate limiting headers
+- [ ] Add webhook signature verification examples
+- [ ] Document pagination (if implemented)
+- [ ] Add versioning strategy (v2, v3, etc.)
+- [ ] Mock server for testing
 - [ ] Auto-generated client SDKs
 
 ---
 
 ## Support
 
-Para questões sobre a documentação ou API:
+For questions about documentation or API:
 - Email: support@sector-classifier.com
 - Docs: http://localhost:3000/api-docs
 - Source: `/swagger/v1/swagger.yaml`

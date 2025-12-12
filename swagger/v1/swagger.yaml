@@ -4,24 +4,24 @@ info:
   version: v1
   description: |
     ## Overview
-    API para classificação semântica de setores/indústrias usando AI/ML.
+    API for semantic classification of sectors/industries using AI/ML.
     
-    Suporta dois modos de operação:
-    - **Sync Mode**: Resposta imediata (padrão)
-    - **Async Mode**: Processamento em background com webhook callback
+    Supports two operation modes:
+    - **Sync Mode**: Immediate response (default)
+    - **Async Mode**: Background processing with webhook callback
     
     ## Authentication
-    Todas as requests requerem autenticação via Bearer token (API Key).
+    All requests require authentication via Bearer token (API Key).
     
     ## Rate Limiting
-    - Configurável por projeto
-    - Default: 60 requests/minuto
+    - Configurable per project
+    - Default: 60 requests/minute
     
     ## Async Processing
-    - 1 request ativo por projeto
-    - Queue de até 10 requests (configurável)
-    - Webhook delivery com 3 retries
-    - HMAC SHA256 signature para segurança
+    - 1 active request per project
+    - Queue up to 10 requests (configurable)
+    - Webhook delivery with 3 retries
+    - HMAC SHA256 signature for security
     
   contact:
     name: API Support
@@ -37,7 +37,7 @@ paths:
   /api/v1/health:
     get:
       summary: Health Check
-      description: Verifica se a API está disponível e funcional
+      description: Checks if the API is available and functional
       tags:
         - Health
       responses:
@@ -63,17 +63,17 @@ paths:
     post:
       summary: Semantic Classification (Sync/Async)
       description: |
-        Classifica texto em setores/indústrias usando embeddings semânticos e AI.
+        Classifies text into sectors/industries using semantic embeddings and AI.
         
         ## Sync Mode (default)
-        Retorna resultados imediatamente. Ideal para requests simples.
+        Returns results immediately. Ideal for simple requests.
         
         ## Async Mode (?async=true)
-        Retorna job_id imediatamente. Resultados enviados via webhook ou GET /jobs/:id.
-        Ideal para:
-        - Múltiplos serviços num único request
-        - Alta carga de processamento
-        - Necessidade de webhook callback
+        Returns job_id immediately. Results sent via webhook or GET /jobs/:id.
+        Ideal for:
+        - Multiple services in a single request
+        - High processing load
+        - Need for webhook callback
         
       tags:
         - Classification
@@ -192,13 +192,13 @@ paths:
     get:
       summary: Get Job Status
       description: |
-        Verifica o status de um job assíncrono e obtém resultados quando completo.
+        Checks the status of an async job and retrieves results when complete.
         
         ## Job Statuses
-        - `queued`: Aguardando processamento
-        - `processing`: Sendo processado
-        - `completed`: Processamento completo (resultados disponíveis)
-        - `failed`: Falha no processamento
+        - `queued`: Waiting for processing
+        - `processing`: Being processed
+        - `completed`: Processing complete (results available)
+        - `failed`: Processing failed
         
       tags:
         - Jobs
@@ -211,7 +211,7 @@ paths:
           schema:
             type: string
             format: uuid
-          description: Job ID retornado ao criar request async
+          description: Job ID returned when creating async request
           example: "550e8400-e29b-41d4-a716-446655440000"
       responses:
         '200':
@@ -296,7 +296,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: API Key
-      description: API Key obtido no admin panel (Projects → API Keys)
+      description: API Key obtained from admin panel (Projects → API Keys)
       
   schemas:
     SemanticSearchMultipleItems:
@@ -306,7 +306,7 @@ components:
       properties:
         items:
           type: array
-          description: Array de items para classificar (suporta múltiplos serviços)
+          description: Array of items to classify (supports multiple services)
           minItems: 1
           items:
             type: object
@@ -315,11 +315,11 @@ components:
             properties:
               question:
                 type: string
-                description: Pergunta/prompt principal
+                description: Main question/prompt
                 example: "Was brauchst du?"
               answers:
                 type: array
-                description: Respostas/serviços solicitados
+                description: Answers/services requested
                 items:
                   type: string
                 example:
@@ -333,7 +333,7 @@ components:
       properties:
         text:
           type: string
-          description: Texto livre para classificar
+          description: Free text to classify
           example: "Ich brauche einen Elektriker"
           
     SyncResponse:
@@ -346,51 +346,51 @@ components:
             properties:
               sector_name:
                 type: string
-                description: Nome do setor classificado pelo AI
+                description: Sector name classified by AI
                 example: "Elektroinstallationen"
               intent:
                 type: string
-                description: Intenção extraída do texto
+                description: Intent extracted from text
                 example: "Hausinstallation durchführen"
               confidence:
                 type: number
                 format: float
-                description: Confiança da classificação AI (0-1)
+                description: AI classification confidence (0-1)
                 example: 0.95
               match:
                 oneOf:
                   - $ref: '#/components/schemas/IndustryMatch'
                   - type: "null"
-                description: Indústria matched ou null se não encontrado
+                description: Matched industry or null if not found
                 
     IndustryMatch:
       type: object
       properties:
         id:
           type: integer
-          description: ID da indústria
+          description: Industry ID
           example: 3812
         name:
           type: string
-          description: Nome da indústria
+          description: Industry name
           example: "Elektroinstallationen"
         code:
           type: string
-          description: Código da indústria
+          description: Industry code
           example: "43210"
         category:
           type: string
-          description: Categoria da indústria
+          description: Industry category
           example: "Bauen & Renovieren"
         score:
           type: number
           format: float
-          description: Score de similaridade (0-1)
+          description: Similarity score (0-1)
           example: 1.0
         method:
           type: string
           enum: [direct, vector, text, validated, suggestion]
-          description: Método de matching usado
+          description: Matching method used
           example: "direct"
           
     AsyncAcceptedResponse:
@@ -403,25 +403,25 @@ components:
         job_id:
           type: string
           format: uuid
-          description: ID único do job
+          description: Unique job ID
           example: "550e8400-e29b-41d4-a716-446655440000"
         status:
           type: string
           enum: [queued, processing]
-          description: Status atual do job
+          description: Current job status
           example: "queued"
         message:
           type: string
-          description: Mensagem descritiva
+          description: Descriptive message
           example: "Request queued for processing"
         queue_position:
           type: integer
-          description: Posição na queue (apenas para status=queued)
+          description: Position in queue (only for status=queued)
           example: 2
         status_url:
           type: string
           format: uri
-          description: URL para verificar status do job
+          description: URL to check job status
           example: "http://localhost:3000/api/v1/jobs/550e8400-e29b-41d4-a716-446655440000"
           
     JobStatusQueued:
@@ -492,10 +492,10 @@ components:
           format: date-time
         processing_time_ms:
           type: integer
-          description: Tempo de processamento em millisegundos
+          description: Processing time in milliseconds
         webhook_delivered:
           type: boolean
-          description: Se webhook foi entregue com sucesso
+          description: Whether webhook was delivered successfully
         result:
           $ref: '#/components/schemas/SyncResponse'
           
@@ -526,17 +526,17 @@ components:
           type: integer
         error:
           type: string
-          description: Mensagem de erro
+          description: Error message
           example: "Elasticsearch connection timeout"
           
     WebhookPayload:
       type: object
       description: |
-        Payload enviado via POST para webhook_url quando job completa.
+        Payload sent via POST to webhook_url when job completes.
         
-        Headers incluídos:
+        Headers included:
         - Content-Type: application/json
-        - X-Webhook-Signature: HMAC SHA256 do payload
+        - X-Webhook-Signature: HMAC SHA256 of payload
         - X-Job-ID: job_id
         - X-Project-ID: project_id
         - User-Agent: SectorClassifier-Webhook/1.0
@@ -551,7 +551,7 @@ components:
           enum: [completed, failed]
         request_text:
           type: string
-          description: Request original (JSON string)
+          description: Original request (JSON string)
         result:
           oneOf:
             - $ref: '#/components/schemas/SyncResponse'
