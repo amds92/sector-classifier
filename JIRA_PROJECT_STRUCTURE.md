@@ -120,6 +120,25 @@ Implement complete two-factor authentication (2FA) system using TOTP (Time-based
 
 ---
 
+### Epic 7: Async Processing, API Documentation & Marketing
+**Epic Key:** SIP-7  
+**Priority:** High  
+**Status:** Done  
+**Story Points:** 34  
+**Labels:** `backend`, `async`, `documentation`, `marketing`, `b2b`
+
+**Description:**
+Implement enterprise-grade async processing system with webhooks, complete API documentation with Swagger/OpenAPI, professional product landing page, and B2B lead capture system.
+
+**Business Value:**
+- Scalable async processing for high-volume clients
+- Professional API documentation for external developers
+- Marketing presence with landing page
+- Lead generation system for business growth
+- Enterprise-ready webhook integration
+
+---
+
 ## Detailed Task Breakdown
 
 ---
@@ -1873,23 +1892,324 @@ Document 2FA system and create testing procedures.
 
 ---
 
+## EPIC 7: Async Processing, API Documentation & Marketing (SIP-7)
+
+### Task SIP-7.1: Implement Async Processing with Sidekiq
+**Type:** Story  
+**Priority:** High  
+**Story Points:** 13  
+**Status:** Done  
+**Labels:** `backend`, `async`, `sidekiq`, `redis`
+
+**Description:**
+Implement complete asynchronous request processing system using Sidekiq and Redis with project-level queue management and concurrency control.
+
+**Acceptance Criteria:**
+- [x] Sidekiq integration with Redis
+- [x] ClassificationJob for background processing
+- [x] ProjectQueueManager for concurrency control (1 active per project)
+- [x] Configurable queue size per project (1-50, default 10)
+- [x] Job status tracking (queued, processing, completed, failed)
+- [x] Automatic slot release and next-in-queue processing
+- [x] 120s job timeout
+- [x] Queue full rejection (503 status)
+
+**Technical Details:**
+- Files: 
+  - `app/jobs/classification_job.rb`
+  - `app/services/project_queue_manager.rb`
+  - `config/sidekiq.yml`
+  - `config/initializers/sidekiq.rb`
+- Database: Added job_id, job_status, timestamps to classification_requests
+- Models: Project (active_jobs_count, max_queue_size), ClassificationRequest (job scopes)
+
+**Testing:**
+```bash
+# Start Redis and Sidekiq
+brew services start redis
+bundle exec sidekiq
+
+# Test async request
+curl -X POST "/api/v1/semantic_search?async=true" \
+  -H "Authorization: Bearer API_KEY" \
+  -d '{"items":[{"question":"Was brauchst du?","answers":["Fenster einbauen"]}]}'
+```
+
+---
+
+### Task SIP-7.2: Implement Webhook Delivery System
+**Type:** Story  
+**Priority:** High  
+**Story Points:** 8  
+**Status:** Done  
+**Labels:** `backend`, `webhooks`, `async`
+
+**Description:**
+Implement webhook delivery service with retry logic, HMAC signature, and automatic failure handling.
+
+**Acceptance Criteria:**
+- [x] WebhookDeliveryService with HMAC SHA256 signature
+- [x] 3 automatic retries with exponential backoff (1s, 5s, 25s)
+- [x] 10s timeout per delivery attempt
+- [x] WebhookRetryJob for background retries
+- [x] Webhook configuration in admin panel
+- [x] Webhook secret generation and regeneration
+- [x] Delivery status tracking
+
+**Technical Details:**
+- Files:
+  - `app/services/webhook_delivery_service.rb`
+  - `app/jobs/webhook_retry_job.rb`
+- Database: Added webhook_url, webhook_secret, webhook_enabled to projects
+- Database: Added webhook delivery tracking fields to classification_requests
+- Admin UI: Webhook configuration form with secret management
+
+**Webhook Headers:**
+- `X-Webhook-Signature`: HMAC SHA256 of payload
+- `X-Job-ID`: Unique job identifier
+- `X-Project-ID`: Project identifier
+- `User-Agent`: SectorClassifier-Webhook/1.0
+
+---
+
+### Task SIP-7.3: Create Job Status API Endpoint
+**Type:** Story  
+**Priority:** Medium  
+**Story Points:** 3  
+**Status:** Done  
+**Labels:** `backend`, `api`
+
+**Description:**
+Create API endpoint for clients to check async job status and retrieve results.
+
+**Acceptance Criteria:**
+- [x] GET /api/v1/jobs/:job_id endpoint
+- [x] Return job status (queued, processing, completed, failed)
+- [x] Include queue position for queued jobs
+- [x] Include results for completed jobs
+- [x] Include error message for failed jobs
+- [x] Include processing time metrics
+- [x] Authentication required (project-specific)
+
+**Technical Details:**
+- File: `app/controllers/api/v1/jobs_controller.rb`
+- Route: `GET /api/v1/jobs/:id`
+- Response includes: job_id, status, timestamps, results, webhook_delivered
+
+---
+
+### Task SIP-7.4: Create Swagger/OpenAPI Documentation
+**Type:** Documentation  
+**Priority:** High  
+**Story Points:** 5  
+**Status:** Done  
+**Labels:** `documentation`, `api`, `swagger`
+
+**Description:**
+Create complete API documentation using Swagger/OpenAPI 3.0 with interactive testing interface.
+
+**Acceptance Criteria:**
+- [x] OpenAPI 3.0 specification file
+- [x] Swagger UI integration
+- [x] All endpoints documented (health, semantic_search, jobs)
+- [x] Complete request/response schemas
+- [x] Multiple examples per endpoint
+- [x] Authentication documentation
+- [x] Webhook payload documentation
+- [x] Error responses documented
+
+**Technical Details:**
+- Files:
+  - `swagger/v1/swagger.yaml` (700+ lines)
+  - `config/initializers/rswag_api.rb`
+  - `config/initializers/rswag_ui.rb`
+  - `SWAGGER_DOCUMENTATION.md`
+- Gems: rswag-api, rswag-ui, rswag-specs
+- Accessible at: `/api-docs`
+
+**Documented Endpoints:**
+- GET /api/v1/health
+- POST /api/v1/semantic_search (sync + async)
+- GET /api/v1/jobs/:job_id
+
+---
+
+### Task SIP-7.5: Create Async Webhook Integration Guide
+**Type:** Documentation  
+**Priority:** Medium  
+**Story Points:** 3  
+**Status:** Done  
+**Labels:** `documentation`, `webhooks`
+
+**Description:**
+Create comprehensive guide for async processing and webhook integration with code examples in multiple languages.
+
+**Acceptance Criteria:**
+- [x] Complete usage guide (ASYNC_WEBHOOK_GUIDE.md)
+- [x] Architecture and flow diagrams
+- [x] Signature verification examples (Ruby, Node.js, Python)
+- [x] Queue management explanation
+- [x] Retry logic documentation
+- [x] Monitoring and troubleshooting guide
+- [x] Production setup instructions
+- [x] Best practices
+
+**Technical Details:**
+- File: `ASYNC_WEBHOOK_GUIDE.md` (1400+ lines)
+- Includes: Setup, API usage, webhook format, security, monitoring
+- Code examples in 3 languages
+
+---
+
+### Task SIP-7.6: Create Professional Landing Page
+**Type:** Frontend  
+**Priority:** High  
+**Story Points:** 5  
+**Status:** Done  
+**Labels:** `frontend`, `marketing`, `ui-ux`
+
+**Description:**
+Create modern, futuristic landing page showcasing Sector Classifier API with complete feature set and call-to-action.
+
+**Acceptance Criteria:**
+- [x] Hero section with value proposition
+- [x] Live code examples
+- [x] Features showcase (6 feature cards)
+- [x] API usage examples
+- [x] Documentation links
+- [x] Contact information (competence data)
+- [x] Responsive design
+- [x] Modern gradient design with animations
+- [x] Statistics section (uptime, speed, volume)
+
+**Technical Details:**
+- File: `public/index.html` (700+ lines)
+- Tech stack: TailwindCSS, Font Awesome, Custom CSS animations
+- Sections: Hero, Stats, Features, API, Docs, Contact
+- Root path redirects to landing page
+
+**Design Features:**
+- Purple/blue gradient theme
+- Glassmorphism effects
+- Floating animations
+- Interactive hover effects
+- Smooth scroll navigation
+
+---
+
+### Task SIP-7.7: Create B2B Lead Capture System
+**Type:** Story  
+**Priority:** High  
+**Story Points:** 8  
+**Status:** Done  
+**Labels:** `backend`, `frontend`, `b2b`, `crm`
+
+**Description:**
+Implement complete B2B lead generation system with form submission, email notifications, and admin management interface.
+
+**Acceptance Criteria:**
+- [x] Landing page form with AJAX submission
+- [x] B2bLead model with validations
+- [x] Email notifications to sales@competencedata.de
+- [x] Admin dashboard with statistics
+- [x] Lead status tracking (new, contacted, qualified, negotiating, won, lost)
+- [x] Filter and search functionality
+- [x] Internal notes for sales team
+- [x] Detailed lead view
+- [x] Edit lead status and notes
+- [x] HTML email template
+
+**Technical Details:**
+- Migration: CreateB2bLeads
+- Model: `app/models/b2b_lead.rb`
+- Controllers: `B2bLeadsController`, `Admin::B2bLeadsController`
+- Mailer: `B2bLeadMailer`
+- Views: index, show, edit for admin
+- Routes: Public POST /b2b_leads, Admin CRUD
+
+**Form Fields:**
+- Company name, contact name, email (required)
+- Phone, industry, company size, message (optional)
+
+**Admin Features:**
+- Dashboard with totals (total, new, contacted, this month)
+- Status filters
+- Pagination (20 per page)
+- Status badge colors
+- Email notifications on new lead
+
+---
+
+### Task SIP-7.8: Translate Documentation to English
+**Type:** Documentation  
+**Priority:** Medium  
+**Story Points:** 2  
+**Status:** Done  
+**Labels:** `documentation`, `i18n`
+
+**Description:**
+Translate all API documentation from Portuguese to English for international audience.
+
+**Acceptance Criteria:**
+- [x] swagger.yaml translated to English
+- [x] SWAGGER_DOCUMENTATION.md translated
+- [x] ASYNC_WEBHOOK_GUIDE.md translated
+- [x] Consistent terminology throughout
+- [x] Professional technical English
+
+**Files Translated:**
+- `swagger/v1/swagger.yaml` (all descriptions, summaries, tags)
+- `SWAGGER_DOCUMENTATION.md` (complete guide)
+- `ASYNC_WEBHOOK_GUIDE.md` (1400+ lines)
+
+**Terminology:**
+- Request, Queue, Job, Webhook (maintained)
+- Health Check, Asynchronous/Sync, Processing, Classification
+- Queued, Completed, Failed
+
+---
+
 ## Total Project Statistics
 
-**Total Epics:** 6  
-**Total Tasks:** 54  
-**Total Story Points:** 149  
-**Estimated Duration:** 9-10 weeks  
+**Total Epics:** 7  
+**Total Tasks:** 62  
+**Total Story Points:** 183  
+**Estimated Duration:** 11-12 weeks  
 **Team Size:** 4-6 developers  
 
-**Status:** ✅ All Complete (including authentication & security)
+**Status:** ✅ All Complete (including async, documentation & marketing)
 
 **Final Performance:**
 - Match accuracy: >95% (up from initial ~60%)
 - Multi-service detection: 100% (4/4 confirmed, 10/10 pending)
 - Multi-service capacity: Up to 15 sectors per request
 - False positive rate: <5% (category-aware validation)
-- API response time: <2s (p95)
+- API response time: <2s (p95), <10ms for async acceptance
 - Dynamic response: Returns all identified sectors
 - 2FA Implementation: ✅ Complete (TOTP with recovery)
 - Security: Industry-standard authentication
+- Async Processing: ✅ Complete (Sidekiq + Redis + Webhooks)
+- API Documentation: ✅ Complete (Swagger/OpenAPI 3.0)
+- Landing Page: ✅ Live with B2B lead capture
 - Production-ready ✅
+
+**Epic Breakdown:**
+- Epic 1: Semantic Search API Enhancement (34 SP)
+- Epic 2: Match Validation System (24 SP)
+- Epic 3: Request Logging & Analytics (13 SP)
+- Epic 4: Admin UI/UX Complete Redesign (34 SP)
+- Epic 5: Generic Question Handling & Multi-Service (23 SP)
+- Epic 6: Authentication & Security (2FA) (21 SP)
+- Epic 7: Async Processing, Docs & Marketing (34 SP)
+
+**Key Deliverables:**
+1. ✅ High-accuracy semantic classification engine
+2. ✅ AI-powered validation system
+3. ✅ Comprehensive request logging
+4. ✅ Modern admin interface
+5. ✅ Multi-service detection (up to 15)
+6. ✅ Two-factor authentication
+7. ✅ Async processing with webhooks
+8. ✅ Complete API documentation (Swagger)
+9. ✅ Professional landing page
+10. ✅ B2B lead capture system
