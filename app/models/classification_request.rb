@@ -13,8 +13,8 @@ class ClassificationRequest < ApplicationRecord
   before_create :generate_job_id, if: :async_request?
 
   # Scopes
-  scope :async, -> { where.not(job_status: 'sync') }
-  scope :sync, -> { where(job_status: 'sync') }
+  scope :async_jobs, -> { where.not(job_status: 'sync') }
+  scope :sync_jobs, -> { where(job_status: 'sync') }
   scope :queued, -> { where(job_status: 'queued') }
   scope :processing, -> { where(job_status: 'processing') }
   scope :completed, -> { where(job_status: 'completed') }

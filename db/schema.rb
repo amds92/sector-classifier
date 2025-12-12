@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_12_12_120930) do
+ActiveRecord::Schema[7.1].define(version: 2025_12_12_133519) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -26,6 +26,24 @@ ActiveRecord::Schema[7.1].define(version: 2025_12_12_120930) do
     t.index ["project_id"], name: "index_api_keys_on_project_id"
     t.index ["status"], name: "index_api_keys_on_status"
     t.index ["token"], name: "index_api_keys_on_token", unique: true
+  end
+
+  create_table "b2b_leads", force: :cascade do |t|
+    t.string "company_name", null: false
+    t.string "contact_name", null: false
+    t.string "email", null: false
+    t.string "phone"
+    t.text "message"
+    t.string "industry"
+    t.string "company_size"
+    t.string "status", default: "new", null: false
+    t.text "notes"
+    t.string "source", default: "landing_page"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_b2b_leads_on_created_at"
+    t.index ["email"], name: "index_b2b_leads_on_email"
+    t.index ["status"], name: "index_b2b_leads_on_status"
   end
 
   create_table "classification_requests", force: :cascade do |t|
