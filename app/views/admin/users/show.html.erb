@@ -54,8 +54,12 @@
           <% end %>
         </div>
         <% if current_user.admin? || @user.id == current_user.id %>
-          <div class="mt-2">
+          <div class="mt-2 d-flex gap-2 flex-wrap">
             <% if @user.otp_required_for_login? %>
+              <%= button_to 'Resend QR Code', resend_qr_two_factor_admin_user_path(@user), 
+                  method: :post, 
+                  class: 'btn btn-sm btn-primary',
+                  data: { turbo_confirm: "Send QR code to #{@user.email}?" } %>
               <%= button_to 'Disable 2FA', two_factor_admin_user_path(@user), 
                   method: :delete, 
                   class: 'btn btn-sm btn-outline-danger',

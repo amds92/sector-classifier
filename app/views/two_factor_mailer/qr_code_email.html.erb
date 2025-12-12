@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Two-Factor Authentication Recovery</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .email-container {
+      background: white;
+      border-radius: 8px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .header {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #667eea;
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      color: #667eea;
+      margin: 0;
+      font-size: 24px;
+    }
+    .qr-code-section {
+      text-align: center;
+      padding: 30px;
+      background: #f9fafb;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .secret-box {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .secret-code {
+      font-family: 'Courier New', monospace;
+      font-size: 16px;
+      font-weight: bold;
+      color: #856404;
+      letter-spacing: 2px;
+      user-select: all;
+      word-break: break-all;
+    }
+    .instructions {
+      background: #e7f3ff;
+      border-left: 4px solid #2196F3;
+      padding: 15px;
+      margin: 20px 0;
+    }
+    .instructions ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+    .warning {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 15px;
+      margin: 20px 0;
+    }
+    .footer {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+      margin-top: 30px;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="header">
+      <h1>🔐 Two-Factor Authentication Recovery</h1>
+    </div>
+
+    <p>Hello <strong><%= @user.name %></strong>,</p>
+
+    <p>You requested to recover your Two-Factor Authentication (2FA) setup. Use the QR code below to configure your authenticator app:</p>
+
+    <div class="qr-code-section">
+      <h3 style="margin-top: 0; color: #667eea;">Scan This QR Code</h3>
+      <%= @qr_code_svg.html_safe %>
+      <p style="margin: 15px 0 0 0; color: #666; font-size: 14px;">
+        Use Google Authenticator, Authy, or Microsoft Authenticator
+      </p>
+    </div>
+
+    <div class="secret-box">
+      <h4 style="margin-top: 0; color: #856404;">⚠️ Can't Scan? Manual Entry Code:</h4>
+      <div class="secret-code"><%= @secret %></div>
+      <p style="margin: 10px 0 0 0; font-size: 14px; color: #856404;">
+        <strong>Keep this code secure!</strong> Anyone with this code can access your 2FA.
+      </p>
+    </div>
+
+    <div class="instructions">
+      <h4 style="margin-top: 0; color: #1565C0;">📱 Setup Instructions:</h4>
+      <ol>
+        <li>Open your authenticator app (Google Authenticator, Authy, etc.)</li>
+        <li>Tap "Add Account" or "+"</li>
+        <li>Scan the QR code above OR enter the manual code</li>
+        <li>Your app will start generating 6-digit codes</li>
+        <li>Use the current code to log in</li>
+      </ol>
+    </div>
+
+    <div class="warning">
+      <h4 style="margin-top: 0; color: #856404;">🔒 Security Notice:</h4>
+      <ul style="margin: 5px 0; padding-left: 20px;">
+        <li>Delete this email after setting up your authenticator</li>
+        <li>Never share your QR code or manual entry code</li>
+        <li>Keep your authenticator app secure</li>
+        <li>If you didn't request this, contact your administrator immediately</li>
+      </ul>
+    </div>
+
+    <p>If you have any questions, please contact your system administrator.</p>
+
+    <div class="footer">
+      <p>
+        This is an automated message from <strong>Sector Intelligence Platform</strong><br>
+        Sent to: <%= @user.email %>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

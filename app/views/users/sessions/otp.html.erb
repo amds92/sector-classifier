@@ -119,10 +119,7 @@
       </div>
     <% end %>
 
-    <%= form_for(@user, as: :user, url: session_path(:user)) do |f| %>
-      <%= f.hidden_field :email, value: @user.email %>
-      <%= f.hidden_field :password, value: params.dig(:user, :password) %>
-      
+    <%= form_with(url: user_session_path, method: :post, local: true) do |f| %>
       <div class="mb-4">
         <%= f.label :otp_attempt, 'Verification Code', class: 'form-label' %>
         <%= f.text_field :otp_attempt, 

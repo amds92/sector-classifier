@@ -12,26 +12,33 @@ class Users::SessionsController < Devise::SessionsController
 
   def authenticate_with_otp_two_factor
     user = find_user
+    otp_code = params[:otp_attempt]
     
+    # If we have OTP code, we're in verification step (user already validated password)
+    if otp_code.present? && session[:otp_user_id].present?
+      # Verify OTP code
+      if user && user.validate_and_consume_otp!(otp_code)
+        session.delete(:otp_user_id)
+        sign_in(user)
+        redirect_to after_sign_in_path_for(user)
+      else
+        flash.now[:alert] = 'Invalid two-factor code'
+        @user = user
+        @require_otp = true
+        render 'users/sessions/otp', status: :unprocessable_entity
+      end
+      return
+    end
+    
+    # First step: validate email/password
     if user&.valid_password?(password_from_params)
       if user.otp_required_for_login?
-        otp_code = params.dig(:user, :otp_attempt)
-        
-        if otp_code.present?
-          # Verify OTP code
-          if user.validate_and_consume_otp!(otp_code)
-            sign_in(user)
-            redirect_to after_sign_in_path_for(user)
-          else
-            flash.now[:alert] = 'Invalid two-factor code'
-            render :new, status: :unprocessable_entity
-          end
-        else
-          # Show OTP input form
-          @user = user
-          @require_otp = true
-          render 'users/sessions/otp', status: :ok
-        end
+        # Store user ID in session for OTP verification step
+        session[:otp_user_id] = user.id
+        # Show OTP input form
+        @user = user
+        @require_otp = true
+        render 'users/sessions/otp', status: :ok
       else
         # No 2FA required, proceed normally
         sign_in(user)

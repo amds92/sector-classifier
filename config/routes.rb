@@ -60,6 +60,7 @@ Rails.application.routes.draw do
       member do
         get 'two_factor/setup', to: 'two_factor#setup', as: :setup_two_factor
         post 'two_factor/enable', to: 'two_factor#enable', as: :enable_two_factor
+        post 'two_factor/resend_qr', to: 'two_factor#resend_qr', as: :resend_qr_two_factor
         delete 'two_factor', to: 'two_factor#destroy', as: :two_factor
         post 'two_factor/enforce', to: 'two_factor#enforce', as: :enforce_two_factor
       end

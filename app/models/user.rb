@@ -69,8 +69,69 @@ class User < ApplicationRecord
     update!(otp_required_for_login: false)
   end
 
+  # Override devise-two-factor's otp_secret getter to return plain text
+  # We're storing secrets as plain text in encrypted_otp_secret field
+  def otp_secret
+    read_attribute(:encrypted_otp_secret)
+  end
+
+  def otp_secret=(value)
+    write_attribute(:encrypted_otp_secret, value)
+  end
+
+  # Override validate_and_consume_otp! to use our plain text secret
+  def validate_and_consume_otp!(code, options = {})
+    return false if otp_secret.blank?
+    
+    require 'rotp'
+    totp = ROTP::TOTP.new(otp_secret)
+    
+    # Verify with drift tolerance
+    drift_behind = options[:drift_behind] || 30
+    drift_ahead = options[:drift_ahead] || 30
+    
+    last_consumed_timestep = consumed_timestep || 0
+    
+    # Verify code with drift
+    timestamp = totp.verify(code, drift_behind: drift_behind, drift_ahead: drift_ahead, after: last_consumed_timestep)
+    
+    if timestamp
+      # Update consumed timestep to prevent replay attacks
+      update_columns(consumed_timestep: timestamp, updated_at: Time.current)
+      return true
+    end
+    
+    false
+  end
+
   def two_factor_enabled?
     otp_required_for_login?
+  end
+  
+  # Send 2FA QR code recovery email
+  def send_2fa_recovery_email
+    return false unless otp_required_for_login? && otp_secret.present?
+    
+    require 'rqrcode'
+    
+    issuer = 'Sector Intelligence'
+    label = "#{issuer}:#{email}"
+    provisioning_uri = otp_provisioning_uri(label, issuer: issuer)
+    
+    qr_code = RQRCode::QRCode.new(provisioning_uri)
+    qr_code_svg = qr_code.as_svg(
+      offset: 0,
+      color: '000',
+      shape_rendering: 'crispEdges',
+      module_size: 6,
+      standalone: true
+    )
+    
+    TwoFactorMailer.qr_code_email(self, qr_code_svg).deliver_later
+    true
+  rescue => e
+    Rails.logger.error "Failed to send 2FA recovery email: #{e.message}"
+    false
   end
 
   # Generate QR code for 2FA setup
