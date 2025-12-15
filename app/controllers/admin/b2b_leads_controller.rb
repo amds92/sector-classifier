@@ -1,11 +1,15 @@
 module Admin
-  class B2bLeadsController < AdminController
+  class B2bLeadsController < Admin::BaseController
     before_action :set_lead, only: [:show, :edit, :update, :destroy]
     
     def index
       @leads = B2bLead.recent
       @leads = @leads.by_status(params[:status]) if params[:status].present?
-      @leads = @leads.page(params[:page]).per(20)
+      @leads = if @leads.respond_to?(:page)
+        @leads.page(params[:page]).per(20)
+      else
+        @leads.limit(200)
+      end
       
       @stats = {
         total: B2bLead.count,

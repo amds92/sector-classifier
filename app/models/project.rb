@@ -9,9 +9,9 @@ class Project < ApplicationRecord
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :status, inclusion: { in: STATUSES }, allow_nil: true
   validates :webhook_url, format: { with: URI::DEFAULT_PARSER.make_regexp(['http', 'https']), allow_blank: true }
-  validates :max_queue_size, numericality: { greater_than: 0, less_than_or_equal_to: 50 }, allow_nil: false
+  validates :max_queue_size, numericality: { greater_than: 0, less_than_or_equal_to: 50 }, allow_nil: true
 
-  before_create :set_default_queue_size
+  before_validation :set_default_queue_size
   before_create :generate_webhook_secret
 
   def api_keys_count

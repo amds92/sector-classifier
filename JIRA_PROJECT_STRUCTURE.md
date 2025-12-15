@@ -2169,11 +2169,88 @@ Translate all API documentation from Portuguese to English for international aud
 
 ---
 
+### Task SIP-7.9: Admin Monitoring for Async Jobs
+**Type:** Story  
+**Priority:** High  
+**Story Points:** 5  
+**Status:** Done  
+**Labels:** `admin`, `monitoring`, `async`
+
+**Description:**
+Extend the admin monitoring area to analyze async requests per project, including job status metrics, filtering, and clear failure visibility.
+
+**Acceptance Criteria:**
+- [x] Filter requests by project
+- [x] Filter requests by job_status (sync, queued, processing, completed, failed, rejected)
+- [x] Show queued vs processing (waiting vs running)
+- [x] Show failure visibility (pipeline failure vs webhook failure)
+- [x] Display job status breakdown metrics
+
+**Technical Details:**
+- Controller: `app/controllers/admin/classification_requests_controller.rb`
+- View: `app/views/admin/classification_requests/index.html.erb`
+- Routes: `config/routes.rb` (member actions added)
+
+---
+
+### Task SIP-7.10: Admin Actions - Retry Processing and Re-deliver Webhooks
+**Type:** Story  
+**Priority:** High  
+**Story Points:** 5  
+**Status:** Done  
+**Labels:** `admin`, `async`, `webhooks`
+
+**Description:**
+Allow admins to recover from failures by retrying failed jobs and re-delivering webhooks when delivery failed.
+
+**Acceptance Criteria:**
+- [x] Retry action only allowed for failed requests (re-enqueue)
+- [x] Re-deliver webhook only allowed for completed requests
+- [x] Webhook re-delivery only allowed when project webhook is configured
+- [x] Actions available directly from the monitoring table
+
+**Technical Details:**
+- Routes:
+  - `POST /admin/classification_requests/:id/retry_processing`
+  - `POST /admin/classification_requests/:id/redeliver_webhook`
+- Uses:
+  - `ProjectQueueManager.enqueue_or_process`
+  - `WebhookDeliveryService.deliver`
+
+---
+
+### Task SIP-7.11: Add RSpec Test Suite and Baseline Coverage
+**Type:** Story  
+**Priority:** High  
+**Story Points:** 8  
+**Status:** Done  
+**Labels:** `testing`, `rspec`, `quality`
+
+**Description:**
+Add RSpec testing framework and baseline test coverage for models and controllers to prevent regressions.
+
+**Acceptance Criteria:**
+- [x] RSpec installed and configured (`spec/`, `rails_helper.rb`)
+- [x] Factories created for core entities
+- [x] Model specs for all models
+- [x] Request specs for core admin and API controllers
+- [x] Test suite runs clean
+
+**Technical Details:**
+- Gems: `rspec-rails`, `factory_bot_rails`, `faker`
+- Additional dependency: `httparty` (for `WebhookDeliveryService`)
+- Added:
+  - `spec/factories/*`
+  - `spec/models/*_spec.rb`
+  - `spec/requests/**/*_spec.rb`
+
+---
+
 ## Total Project Statistics
 
 **Total Epics:** 7  
-**Total Tasks:** 62  
-**Total Story Points:** 183  
+**Total Tasks:** 65  
+**Total Story Points:** 201  
 **Estimated Duration:** 11-12 weeks  
 **Team Size:** 4-6 developers  
 

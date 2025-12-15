@@ -98,7 +98,7 @@
   </div>
 
   <!-- Pagination -->
-  <% if @leads.present? %>
+  <% if @leads.present? && defined?(paginate) %>
     <div class="mt-6">
       <%= paginate @leads %>
     </div>

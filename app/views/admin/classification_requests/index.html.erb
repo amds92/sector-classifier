@@ -15,9 +15,16 @@
             <%= f.label :project_id, "Filter by Project", class: "form-label" %>
             <%= f.select :project_id, options_from_collection_for_select(@projects, :id, :name, params[:project_id]), { include_blank: "All Projects" }, class: "form-control" %>
           </div>
+          <div class="mb-3">
+            <%= f.label :job_status, "Filter by Job Status", class: "form-label" %>
+            <%= f.select :job_status,
+                options_for_select(ClassificationRequest::JOB_STATUSES.map { |s| [s.titleize, s] }, params[:job_status]),
+                { include_blank: "All Statuses" },
+                class: "form-control" %>
+          </div>
           <div class="d-flex gap-2">
             <%= f.submit "Apply Filter", class: "btn btn-primary flex-grow-1" %>
-            <% if params[:project_id].present? %>
+            <% if params[:project_id].present? || params[:job_status].present? %>
               <%= link_to "Clear", admin_classification_requests_path, class: "btn btn-outline" %>
             <% end %>
           </div>
@@ -74,6 +81,136 @@
     </div>
   </div>
 
+  <!-- Job Status Overview -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card fade-in" style="animation-delay: 0.28s">
+        <div class="stat-label">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"/>
+          </svg>
+          Waiting (Queued)
+        </div>
+        <div class="stat-value"><%= number_with_delimiter(@job_stats[:waiting]) %></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card fade-in" style="animation-delay: 0.3s">
+        <div class="stat-label">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Running (Processing)
+        </div>
+        <div class="stat-value"><%= number_with_delimiter(@job_stats[:processing]) %></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card fade-in" style="animation-delay: 0.32s">
+        <div class="stat-label">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Failed / Webhook Failed
+        </div>
+        <div class="stat-value" style="color: var(--color-danger)">
+          <%= number_with_delimiter(@job_stats[:failed] + @job_stats[:webhook_failed]) %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card fade-in mb-4" style="animation-delay: 0.34s">
+    <div class="admin-card-header">
+      <h5 class="mb-0" style="font-weight: 600">Job Status Breakdown</h5>
+    </div>
+    <div class="admin-card-body">
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge badge-info">Sync: <%= @job_stats[:sync] %></span>
+        <span class="badge badge-info">Queued: <%= @job_stats[:queued] %></span>
+        <span class="badge badge-warning">Processing: <%= @job_stats[:processing] %></span>
+        <span class="badge badge-success">Completed: <%= @job_stats[:completed] %></span>
+        <span class="badge badge-danger">Failed: <%= @job_stats[:failed] %></span>
+        <span class="badge badge-danger">Rejected: <%= @job_stats[:rejected] %></span>
+        <span class="badge badge-danger">Webhook Failed: <%= @job_stats[:webhook_failed] %></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="admin-card fade-in" style="animation-delay: 0.36s">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">Waiting (Queued)</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table-modern">
+            <thead>
+              <tr>
+                <th>Queued At</th>
+                <th>Project</th>
+                <th>Request</th>
+                <th>Job</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if @waiting_requests.any? %>
+                <% @waiting_requests.each do |req| %>
+                  <tr>
+                    <td><%= l(req.created_at, format: :short) %></td>
+                    <td><strong><%= req.project.name %></strong></td>
+                    <td><%= truncate(req.request_text, length: 60) %></td>
+                    <td><span class="badge badge-info"><%= req.job_status %></span></td>
+                  </tr>
+                <% end %>
+              <% else %>
+                <tr>
+                  <td colspan="4" class="text-secondary">No queued requests waiting.</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="admin-card fade-in" style="animation-delay: 0.38s">
+        <div class="admin-card-header">
+          <h5 class="mb-0" style="font-weight: 600">Running (Processing)</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table-modern">
+            <thead>
+              <tr>
+                <th>Started</th>
+                <th>Project</th>
+                <th>Request</th>
+                <th>Job</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if @running_requests.any? %>
+                <% @running_requests.each do |req| %>
+                  <tr>
+                    <td><%= req.started_at ? l(req.started_at, format: :short) : "—" %></td>
+                    <td><strong><%= req.project.name %></strong></td>
+                    <td><%= truncate(req.request_text, length: 60) %></td>
+                    <td><span class="badge badge-warning"><%= req.job_status %></span></td>
+                  </tr>
+                <% end %>
+              <% else %>
+                <tr>
+                  <td colspan="4" class="text-secondary">No requests currently processing.</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Recent Requests -->
   <div class="admin-card fade-in mb-4" style="animation-delay: 0.3s">
     <div class="admin-card-header">
@@ -87,8 +224,11 @@
             <th>Project</th>
             <th>Request</th>
             <th>Status</th>
+            <th>Job Status</th>
+            <th>Failure / Webhook</th>
             <th>Industry</th>
             <th>Score</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -102,8 +242,49 @@
                   <%= req.status %>
                 </span>
               </td>
+              <td>
+                <% job_badge_class = case req.job_status
+                  when 'completed' then 'badge-success'
+                  when 'processing' then 'badge-warning'
+                  when 'queued' then 'badge-info'
+                  when 'failed', 'rejected' then 'badge-danger'
+                  else 'badge-info'
+                end %>
+                <span class="badge-modern <%= job_badge_class %>"><%= req.job_status %></span>
+              </td>
+              <td>
+                <% pipeline_error = req.meta_data.is_a?(Hash) ? (req.meta_data['error'] || req.meta_data[:error]) : nil %>
+                <% if req.job_status == 'failed' && pipeline_error.present? %>
+                  <span class="badge-modern badge-danger" title="<%= pipeline_error %>">Pipeline Failed</span>
+                <% elsif req.job_status == 'completed' && req.webhook_error.present? %>
+                  <span class="badge-modern badge-danger" title="<%= req.webhook_error %>">Webhook Failed</span>
+                <% elsif req.job_status == 'completed' && req.webhook_delivered_at.present? %>
+                  <span class="badge-modern badge-success">Webhook Delivered</span>
+                <% else %>
+                  <span class="text-secondary">—</span>
+                <% end %>
+              </td>
               <td><%= req.industry&.name || "—" %></td>
               <td><%= req.score&.round(3) || "—" %></td>
+              <td>
+                <div class="d-flex gap-2">
+                  <% if req.job_status == 'failed' %>
+                    <%= button_to "Retry",
+                        retry_processing_admin_classification_request_path(req),
+                        method: :post,
+                        class: "btn btn-sm btn-outline",
+                        form: { data: { turbo: false } } %>
+                  <% end %>
+
+                  <% if req.job_status == 'completed' && req.webhook_error.present? %>
+                    <%= button_to "Re-deliver Webhook",
+                        redeliver_webhook_admin_classification_request_path(req),
+                        method: :post,
+                        class: "btn btn-sm btn-outline",
+                        form: { data: { turbo: false } } %>
+                  <% end %>
+                </div>
+              </td>
             </tr>
           <% end %>
         </tbody>

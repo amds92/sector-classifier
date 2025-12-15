@@ -84,7 +84,12 @@ Rails.application.routes.draw do
       resources :industries, controller: "project_industries", only: %i[index create destroy]
     end
     resources :industries
-    resources :classification_requests, only: [:index]
+    resources :classification_requests, only: [:index] do
+      member do
+        post :retry_processing
+        post :redeliver_webhook
+      end
+    end
     
     # B2B Leads management
     resources :b2b_leads, only: [:index, :show, :edit, :update, :destroy]
