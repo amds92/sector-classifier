@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::ProjectsController < Admin::BaseController
-  before_action :set_project, only: %i[show update destroy regenerate_webhook_secret]
+  before_action :set_project, only: %i[show edit update destroy regenerate_webhook_secret]
 
   def index
     @projects = Project.all.order(:name)
@@ -9,6 +9,9 @@ class Admin::ProjectsController < Admin::BaseController
       format.html
       format.json { render json: @projects.as_json(only: %i[id name status api_rate_limit], methods: [:industries_count, :api_keys_count]) }
     end
+  end
+
+  def edit
   end
 
   def show
