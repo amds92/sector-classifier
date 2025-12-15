@@ -10,6 +10,10 @@
 # Ignore local vendored gems (bundle install --path vendor/bundle)
 /vendor/bundle
 
+# macOS
+.DS_Store
+**/.DS_Store
+
 # Ignore all environment files (except templates).
 /.env*
 !/.env*.erb
